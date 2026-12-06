@@ -276,6 +276,7 @@ dialog::backdrop{background:#0006}
         <label>Khoảng cách dấu <select id="gap"><option value="1">1 (sát)</option><option value="2">2</option><option value="3">3</option></select></label>
         <label>Dấu thanh trên mũ/trăng <select id="tonePos"><option value="stack">chồng lên trên</option><option value="side">lệch sang phải</option></select></label>
         <label class="check"><input id="replaceChk" type="checkbox">Dựng lại cả chữ đã có</label>
+        <label class="check" title="Mặc định: nếu font đã có Ơ Ư thì lấy luôn chữ đó rồi ghép dấu thanh của O U sang. Chỉ bật khi font chưa có Ơ Ư và bạn muốn dựng râu từ bộ dấu."><input id="hornChk" type="checkbox">Vẽ râu cho Ơ Ư (ít dùng)</label>
       </div>
       <div class="bar"><button id="genBtn" type="button" class="fill">Dựng nhanh</button><button id="ungenBtn" type="button">Bỏ chữ đã dựng</button><span id="buildNote" class="note"></span></div>
       <div id="genInfo" class="note"></div>
@@ -8255,6 +8256,31 @@ function plan(f,opt){
     const d=[...ch.normalize('NFD')],b=d[0],upper=b!==b.toLowerCase();
     if(!has(f,b)){skipped.push(ch);continue}
     const roles=d.slice(1).map(x=>MARK[x]),base=baseOf(f,b,m);
+    // Ờ Ừ…: font đã có Ơ Ư thì lấy chữ đó làm gốc, chỉ ghép dấu thanh/dấu nặng của O U sang (không dựng râu)
+    if(roles.includes('horn')){
+      const hc=(b+'\u031B').normalize('NFC');
+      if(hc===ch)continue;
+      if(has(f,hc)){
+        const hb=contours(f,hc),bbU=box(base),tones=roles.filter(r=>r!=='horn'),outH=[...hb];
+        for(const role of tones){
+          const mc=Object.keys(MARK).find(k=>MARK[k]===role),sibCh=(b+mc).normalize('NFC');
+          let placed=null;
+          // ưu tiên đúng vị trí dấu trên Ò Ù… có sẵn trong font (nếu tách được)
+          if(has(f,sibCh)&&sibCh!==ch){
+            const under=contours(f,b),ex=extraOf(f,sibCh,under);
+            if(ex.length&&contours(f,sibCh).length===under.length+ex.length)placed=ex;
+          }
+          if(!placed){
+            const r=c.mark(role,upper);if(!r){(nomark[role]=nomark[role]||[]).push(ch);continue chars}
+            sources[role]=sources[role]||r.src;
+            placed=placeMark(c,role,r,b,bbU,hb);
+          }else sources[role]=sources[role]||'dấu của '+sibCh;
+          outH.push(...placed);
+        }
+        glyphs.set(ch,finish(f,hc,outH,u));continue;
+      }
+      if(!opt.horn){(nomark.horn=nomark.horn||[]).push(ch);continue}
+    }
     // ị ạ…: dấu nặng giữ chấm của i
     const toneAbove=roles.some(r=>r!=='dot'&&r!=='horn');
     const body=b==='i'&&!toneAbove?contours(f,'i'):base,bb=box(base),out=[...body];
@@ -10393,7 +10419,8 @@ let src=null,gen=null,genBuf=null,fileName='',unit=null,genOn=false,step='check'
 const status=(t,err)=>{const e=$('status');e.textContent=t;e.classList.toggle('error',!!err)};
 const force=new Set(); // chữ dính dấu cần dựng lại
 let found=null,gridSet=null; // found: kết quả tự dò; gridSet: người dùng chỉnh tay
-const opts=()=>({unit,gap:+$('gap').value,tone:$('tonePos').value,custom:Studio.dump(),replace:$('replaceChk').checked,force});
+const hornLab=r=>r==='horn'&&!$('hornChk').checked?'Ơ Ư (bật “Vẽ râu cho Ơ Ư” nếu muốn dựng từ bộ dấu)':'dấu '+Gen.NAMES[r].toLowerCase();
+const opts=()=>({unit,gap:+$('gap').value,tone:$('tonePos').value,custom:Studio.dump(),replace:$('replaceChk').checked,horn:$('hornChk').checked,force});
 function useGrid(){
   const g=gridSet||{pixel:found.pixel,unit:found.unit,block:found.block};
   const px=g.pixel,size=px?g.unit:src.upm/100,blk=px&&g.block&&g.block<size*.98?g.block:undefined;
@@ -10409,7 +10436,7 @@ function setGrid(g){ // đổi lưới: quy đổi số liệu chỉnh dấu đ�
   fix(marks);rebuild();Marks.load(marks);Marks.render();stale=true;sync();changed();
 }
 const storeKey=()=>'viethoa:'+src.family+':'+src.ng+':'+fileName;
-const project=()=>({app:'viethoa',version:1,font:src.family,gen:{on:genOn,gap:+$('gap').value,tone:$('tonePos').value,replace:$('replaceChk').checked},force:[...force],caseLink:Marks.getCaseLink(),meta:Meta.get(),grid:gridSet,custom:Studio.dump(),vec:Studio.dumpVec(),marks:Marks.dump(),kerning:Kern.dump()});
+const project=()=>({app:'viethoa',version:1,font:src.family,gen:{on:genOn,gap:+$('gap').value,tone:$('tonePos').value,replace:$('replaceChk').checked,horn:$('hornChk').checked},force:[...force],caseLink:Marks.getCaseLink(),meta:Meta.get(),grid:gridSet,custom:Studio.dump(),vec:Studio.dumpVec(),marks:Marks.dump(),kerning:Kern.dump()});
 function changed(){stale=true;if(!ready)return;clearTimeout(timer);timer=setTimeout(()=>{try{localStorage.setItem(storeKey(),JSON.stringify(project()))}catch(e){}},400)}
 
 const finalBuf=()=>Marks.build();
@@ -10446,14 +10473,14 @@ function rebuild(keepPad){
     `Chỉnh dấu: nhận diện được ${scan.sets} bộ dấu${scan.unknown?`, ${scan.unknown} cụm chưa nhận ra`:''}.`,
   ];
   const nm=Object.entries(gen.nomark||{});
-  if(nm.length)rows.push(`<span class="note warn">Lỗi: font không có dấu ${nm.map(([r])=>Gen.NAMES[r].toLowerCase()).join(', ')}, nên không dựng được ${[...new Set(nm.flatMap(([,l])=>l))].join(' ')}. Hãy tự vẽ dấu ở mục Bộ dấu hoặc dùng font có dấu.</span>`);
+  if(nm.length)rows.push(`<span class="note warn">Lỗi: font không có ${nm.map(([r])=>hornLab(r)).join(', ')}, nên không dựng được ${[...new Set(nm.flatMap(([,l])=>l))].join(' ')}. Hãy tự vẽ dấu ở mục Bộ dấu hoặc dùng font có dấu.</span>`);
   if(noBase.length)rows.push(`<span class="note warn">Thiếu chữ gốc ${noBase.join(' ')}: không tạo được các chữ dựa trên chúng.</span>`);
   if(src.t.GPOS||src.t.kern)rows.push('Font gốc có sẵn kerning: đã nạp vào mục Kerning để xem và chỉnh (nút “Nạp kerning có sẵn của font” để nạp lại).');
   if(src.t.fvar)rows.push('<span class="note warn">Đây là font biến thiên (variable). Công cụ chỉ hỗ trợ font tĩnh, file xuất ra có thể hỏng.</span>');
   $('report').innerHTML=rows.map(r=>`<div>${r}</div>`).join('')+(left.length?'<p><button type="button" class="fill" data-go="gen">Sang mục Bộ dấu</button></p>':'');
   $('ungenBtn').disabled=!genOn;if(!keepPad)Studio.refresh();
   $('genInfo').classList.toggle('warn',nm.length>0);
-  $('genInfo').textContent=nm.length&&!gen.glyphs.size?`Lỗi: font không có dấu ${nm.map(([r])=>Gen.NAMES[r].toLowerCase()).join(', ')} nên chưa dựng được chữ nào.`:!gen.glyphs.size?'Font đã đủ chữ Việt. Muốn thay bằng dấu của bạn thì bật “Dựng lại cả chữ đã có”.':
+  $('genInfo').textContent=nm.length&&!gen.glyphs.size?`Lỗi: font không có ${nm.map(([r])=>hornLab(r)).join(', ')} nên chưa dựng được chữ nào.`:!gen.glyphs.size?'Font đã đủ chữ Việt. Muốn thay bằng dấu của bạn thì bật “Dựng lại cả chữ đã có”.':
     `${genOn?'Đã dựng':'Xem trước'} ${gen.glyphs.size} chữ. Nguồn dấu: ${Object.entries(gen.sources).map(([r,s])=>`${Gen.NAMES[r]} (${s})`).join(', ')}.${gen.skipped.length?' Bỏ qua vì thiếu chữ gốc: '+gen.skipped.join(' '):''}`;
   const pv=gen.glyphs.size?Kern.readInfo(Gen.addGlyphs(src,gen.glyphs,Marks.encodeGlyph,Kern.assemble)):null;
   $('genTiles').innerHTML=pv?[...gen.glyphs.keys()].map(c=>tile(pv,c,'new')).join(''):'';
@@ -10472,7 +10499,7 @@ function apply(p){
   if(p.meta)Meta.set(p.meta);
   if('grid' in p){gridSet=p.grid;useGrid()}
   if(p.custom)Studio.load(p.custom,p.vec);
-  if(p.gen){$('replaceChk').checked=!!p.gen.replace;genOn=!!p.gen.on;$('gap').value=p.gen.gap||1;$('tonePos').value=p.gen.tone||'stack'}
+  if(p.gen){$('replaceChk').checked=!!p.gen.replace;$('hornChk').checked=!!p.gen.horn;genOn=!!p.gen.on;$('gap').value=p.gen.gap||1;$('tonePos').value=p.gen.tone||'stack'}
   rebuild();
   if(p.marks){Marks.load(p.marks);Marks.render()}
   if(p.kerning)Kern.load(p.kerning);
@@ -10490,7 +10517,7 @@ function openFont(buf,name,remember){
     if(sig===0x4F54544F)throw new Error('đây là OTF dạng CFF, cần đổi sang TTF (glyf) trước');
     if(sig===0x774F4646||sig===0x774F4632)throw new Error('đây là WOFF/WOFF2, cần giải nén về TTF trước');
     const info=Kern.readInfo(buf);
-    ready=false;src=info;fileName=name;found=Gen.detectUnit(src);gridSet=null;useGrid();genOn=false;$('replaceChk').checked=false;Studio.load();force.clear();Marks.putCaseLink(true);Meta.set({});$('gap').value=1;$('tonePos').value='stack';
+    ready=false;src=info;fileName=name;found=Gen.detectUnit(src);gridSet=null;useGrid();genOn=false;$('replaceChk').checked=false;$('hornChk').checked=false;Studio.load();force.clear();Marks.putCaseLink(true);Meta.set({});$('gap').value=1;$('tonePos').value='stack';
     Marks.clear();Kern.load([]);Kern.setSource(buf);
     let saved=null;try{saved=JSON.parse(localStorage.getItem(storeKey()))}catch(e){}
     if(saved)apply(saved);else rebuild();
@@ -10530,7 +10557,7 @@ addEventListener('drop',async e=>{
 });
 $('genBtn').addEventListener('click',()=>{try{genOn=true;rebuild();changed();const nm=Object.keys(gen.nomark||{});if(nm.length)status(`Đã dựng ${gen.glyphs.size} chữ. Lỗi: font không có dấu ${nm.map(r=>Gen.NAMES[r].toLowerCase()).join(', ')} nên một số chữ chưa dựng được.`,true);else status(`Đã dựng ${gen.glyphs.size} chữ. Kiểm tra và chỉnh ở mục Chỉnh dấu.`)}catch(e){genOn=false;status('Không tạo được: '+e.message,true)}});
 $('ungenBtn').addEventListener('click',()=>{genOn=false;rebuild();changed()});
-for(const id of ['gap','tonePos','replaceChk'])$(id).addEventListener('change',()=>{rebuild();changed()});
+for(const id of ['gap','tonePos','replaceChk','hornChk'])$(id).addEventListener('change',()=>{rebuild();changed()});
 Studio.init({get font(){return src},unit:()=>unit,opts,pathOf,status,changed:()=>{rebuild(true);changed()}});
 $('pixelChk').addEventListener('change',e=>setGrid({pixel:e.target.checked,unit:found.pixel?found.unit:src.upm/20,block:found.block}));
 $('cell').addEventListener('change',e=>{const v=+e.target.value;if(v>=src.upm/200&&v<=src.upm/4)setGrid({pixel:true,unit:v,block:unit.block?unit.block*v/unit.unit:undefined});else $('cell').value=+unit.unit.toFixed(2)});
