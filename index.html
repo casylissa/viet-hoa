@@ -492,7 +492,7 @@ section.step.kern2{gap:14px;--kh:min(60vh,620px)}
 #exCheck .exrow.ok .exi{color:#2e7d32}
 #exCheck .exl{font-weight:700}
 #exCheck .exv{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
-@media(max-width:700px){#exCheck .exrow{grid-template-columns:auto 1fr}#exCheck .exrow .exv,#exCheck .exrow button{grid-column:1/-1}}
+@media(max-width:640px){html body #exCheck .exrow{grid-template-columns:auto 1fr}#exCheck .exrow .exv,#exCheck .exrow button{grid-column:1/-1}}
 </style>
 <style id="todoCss">
 /* Tab Kiểm tra: danh sách việc còn lại, mỗi mục bấm được */
@@ -522,6 +522,9 @@ section.step.kern2{gap:14px;--kh:min(60vh,620px)}
 .toast .tm{flex:1;min-width:0;overflow-wrap:anywhere}
 .toast .tx{flex:none;border:0;background:none;color:var(--muted);font-size:18px;line-height:1;padding:0 2px;cursor:pointer}
 .toast .tx:hover{color:var(--ink)}
+html body .toast{align-items:center;padding-block:8px}
+html body .toast .tx{display:inline-flex;align-items:center;justify-content:center;width:24px;min-width:24px;height:24px;min-height:24px;padding:0;margin:-2px -6px -2px 0;border:0;border-radius:50%;line-height:1}
+html body .toast .tx .icon{width:16px;height:16px}
 @keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.toast{animation:none}.toast.out{transition:none}}
 @media(max-width:600px){#toasts{right:12px;left:12px;bottom:12px;align-items:stretch;max-width:none}}
@@ -673,7 +676,7 @@ body.rzh-drag{cursor:row-resize;user-select:none}
 
 /* ===== v5: Nâng cao 2 cột bằng nhau · Xem thử gọn · tay kéo tối giản ===== */
 @media(min-width:981px){#s-gen{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
-@media(max-width:980px){#s-out>.outR{order:2}}
+@media(max-width:980px){#s-out>.outR{order:-1}}
 #pvPanel .pvtb{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin:8px 0 6px}
 #pvPanel .pvsp{flex:1 1 auto}
 #pvPanel .pvtb .seg{display:inline-flex;flex-wrap:nowrap;gap:2px;padding:2px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
@@ -984,12 +987,19 @@ html body #kScope.multi .ks-t::before,html body #warnChip::before,html body #sav
 <style id="layoutFix20261209">
 /* Glyph: giữ cùng tỷ lệ SVG và cùng chiều cao để baseline (y=0) nằm đúng một cao độ.
    Chiều rộng tự theo tỷ lệ viewBox thay vì ép mọi glyph rộng 100% ô. */
+html body #glGrid .gcard{overflow:hidden;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
+html body #glGrid .gcard small{white-space:nowrap;overflow:hidden;text-overflow:clip}
+html body #glGrid .gcard svg{flex:none}
 html body #glGrid .gcard svg{
+  /* mọi glyph cùng một tỉ lệ px/đơn vị font: chiều rộng đặt theo từng chữ (inline), chiều cao cố định → baseline luôn cùng một cao độ */
   width:auto;
+  max-width:none;
   height:calc(84px * var(--gz));
-  max-width:100%;
   display:block;
-  margin:0 auto;
+  margin:0;
+  position:relative;
+  left:50%;
+  transform:translateX(-50%);
 }
 
 /* Xem thử: hai cột luôn cao bằng nhau; chiều cao cột trái lấy theo cột phải.
@@ -1066,6 +1076,9 @@ html body #pvPanel .pvrow2{display:flex;flex-wrap:wrap;align-items:center;gap:8p
 html body #pvPanel .pvexp{display:flex;flex-wrap:nowrap;align-items:center;gap:4px;margin:0;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
 html body #pvPanel .pvexs{margin:0}
 html body #pvPanel .pvexs select{width:140px;min-height:32px;height:32px}
+html body #pvPanel .pvexs select{-webkit-appearance:none;appearance:none;box-sizing:border-box;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 50%,var(--line));background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23142f66' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/16px;padding:0 32px 0 14px;font-size:14px;font-weight:500;color:var(--ink);cursor:pointer;transition:border-color .15s,box-shadow .15s,background-color .15s}
+html body #pvPanel .pvexs select:hover{border-color:var(--accent);background-color:color-mix(in srgb,var(--accent) 6%,var(--card))}
+html body #pvPanel .pvexs select:focus-visible{outline:2px solid var(--accent);outline-offset:2px;box-shadow:none}
 html body #pvPanel .pvexp .pvxb{width:32px;min-width:32px;height:32px;min-height:32px}
 html body #pvPanel .pvsetg{display:flex;flex-wrap:nowrap;align-items:center;gap:2px;margin:0 0 0 auto;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
 html body #pvPanel .pvsetg .ib,html body #pvPanel .pvsetg .pvm>summary{width:32px;min-width:32px;height:32px;min-height:32px;padding:0;display:inline-flex;align-items:center;justify-content:center}
@@ -1100,7 +1113,7 @@ html body #mkbar #familyChips .chip{flex:none;min-width:0;width:100%}
 }
 html body #s-export{grid-template-columns:minmax(0,1fr)!important}
 /* Nút lưới trên thanh đầu: cùng viền, cùng màu với các nút còn lại */
-html body .proj .pix>summary{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));color:var(--accent);background:transparent}
+html body .proj .pix>summary{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));color:var(--ink);background:var(--card)}
 html body .proj .pix>summary:hover,html body .proj .pix[open]>summary{border-color:color-mix(in srgb,var(--accent) 45%,var(--line));background:var(--md-hover)}
 html body .proj .pix.on>summary{background:var(--accent);border-color:var(--accent);color:#fff}
 /* Tự động lưu trong trình duyệt luôn bật nên ẩn nút Lưu (giữ phần tử để code cũ vẫn gọi được) */
@@ -1123,13 +1136,14 @@ html body #exTop .exln{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10
 html body #exTop .exln #pfx{width:7ch;min-height:32px;height:32px;border-radius:999px;padding:0 12px}
 html body #exTop .exln #outFmt{min-height:32px;height:32px;border-radius:999px;flex:1 1 auto}
 html body #exTop #exp2{margin-left:auto}
-html body #exTop #names{margin:0;font-size:12.5px;color:var(--muted)}
-html body #exTop #exBar label.check.tg::before{content:"";width:14px;height:14px;margin-right:7px;border:1.5px solid currentColor;border-radius:4px;box-sizing:border-box;flex:none;opacity:.7}
-html body #exTop #exBar label.check.tg:has(input:checked)::before{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5' fill='none' stroke='%231f4fb4' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat;border-color:#fff;opacity:1}
+html body #exTop #names{display:none}
+html body #exTop .exfs label.field.hasext{position:relative}
+html body #exTop .exfs label.field.hasext input{padding-right:58px}
+html body #exTop .fext{position:absolute;right:14px;top:50%;transform:translateY(-50%);font-style:normal;font-size:13px;color:var(--muted);opacity:.5;pointer-events:none}
 /* Thu gọn: chỉ giữ kết luận và nút xuất */
 html body #exTop.fold #exCheckBody .exrow,html body #exTop.fold #exBar #names{display:none}
 html body #exTop.fold .exhd,html body #exTop.fold .exverdict{margin-bottom:0}
-@media(max-width:900px){
+@media(max-width:640px){
   html body #exTop{grid-template-columns:minmax(0,1fr)}
   html body #exTop .exvsep{width:auto;height:1px;margin:12px 0}
 }
@@ -1146,7 +1160,7 @@ html body #exTop.fold{padding-bottom:18px;align-items:center}
 html body #exTop.fold #exCheckBody .exrow,html body #exTop.fold #exBar #names,html body #exTop.fold .exfs,html body #exTop.fold .pfxr,html body #exTop.fold .kr,html body #exTop.fold .exhd{display:none}
 html body #exTop.fold #exCheckBody .exverdict{margin:0}
 html body #exTop.fold .exvsep{align-self:stretch}
-@media(max-width:900px){html body #exTop{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:640px){html body #exTop{grid-template-columns:minmax(0,1fr)!important}}
 html body #s-export>.rszh,html body #s-export>.rsz{display:none!important}
 /* Nút thu gọn: vòng tròn nhỏ ở giữa mép dưới khối, viền khối khuyết quanh nút */
 html body #exWrap{position:sticky;top:calc(var(--hh,0px) + 8px);z-index:1;margin-bottom:8px}
@@ -1164,7 +1178,381 @@ html body #exTop #exCheckBody .exrow,html body #exTop #exBar #names,html body #e
 html body #exTop.fading #exCheckBody .exrow,html body #exTop.fading #exBar #names,html body #exTop.fading .exfs,html body #exTop.fading .pfxr,html body #exTop.fading .kr,html body #exTop.fading .exhd{opacity:0}
 @media(prefers-reduced-motion:reduce){html body #exTop *,html body #exWrap #exFold,html body #exWrap #exFold .icon{transition:none!important}}
 </style>
+<style id="fix20261209b">
+html body label.btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;line-height:1.3;text-align:center;white-space:nowrap}
+.optpair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;width:100%;flex:1 1 100%}
+.optpair .optrow{flex:none;flex-wrap:nowrap;justify-content:flex-start;gap:8px;min-width:0}
+.optpair .optl.ico{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.optpair .optl.ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.optpair .optrow .seg{flex:1 1 0;min-width:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.optpair .optrow .seg .chip{padding-inline:6px;font-size:13px;white-space:nowrap;text-align:center}
+@media(max-width:480px){.optpair{grid-template-columns:1fr}}
+html body #glF.seg{display:inline-flex;flex-wrap:nowrap;gap:2px;padding:4px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+html body #glF.seg .chip{min-height:32px;padding:4px 14px;border-radius:999px;font-size:14px;font-weight:500;line-height:1.3;color:var(--muted);border-color:transparent;background:transparent}
+html body #glF.seg .chip:hover:not([aria-pressed="true"]){background:var(--md-hover);color:var(--accent);border-color:transparent}
+html body #glF.seg .chip[aria-pressed="true"]{color:#fff}
+html body #pvPanel .pvtools>.group,html body #pvPanel .pvtools>.group:first-child,html body #pvPanel .pvtools>.group:last-child{flex:1 1 auto;justify-content:center;margin-left:0;padding-inline:10px}
+html body #pvPanel .pvtools>.group+.group{margin-left:0;padding-left:10px;border-left:1px solid var(--line)}
+#metaBox .mhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px}
+#metaBox .mhead h2{margin:0}
+#kgDet>h2{margin:6px 0 10px}
+#covMore{position:relative;justify-self:end;align-self:end}
+/* Cuộn nội bộ nằm trong từng block (bo góc, thanh cuộn nằm trong viền), không cắt vuông ở cột */
+@media(max-width:980px){
+  html body section.step.split>.pvcol,html body #s-gen>.pvcol,html body #s-mark>.pvcol{position:sticky;top:calc(var(--hh,0px) + 4px);display:flex;flex-direction:column;gap:12px;max-height:44vh;overflow:visible;padding:0;box-shadow:none;background:var(--bg);border-radius:16px;z-index:1}
+  html body .pvcol>.panel{flex:0 1 auto;min-height:0;overflow:auto}
+}
+html body .panel{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--accent) 38%,transparent) transparent}
+html body .panel::-webkit-scrollbar{width:8px;height:8px}
+html body .panel::-webkit-scrollbar-track{background:transparent;margin:12px 0}
+html body .panel::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--accent) 38%,transparent);border-radius:99px}
+/* Các ô tự chia chiều cao bằng flex, không còn handle kéo tay */
+html body .rszh{display:none!important}
+/* Bảng thẻ chữ nằm trong block như cột phải; mỗi ô chữ nền xanh nhạt cho dễ nhìn */
+html body #cards .card,html body #btab .card{background:color-mix(in srgb,var(--accent) 8%,var(--card));border-color:color-mix(in srgb,var(--accent) 18%,var(--line))}
+html body #cards .card:hover,html body #btab .card:hover{background:color-mix(in srgb,var(--accent) 13%,var(--card))}
+html body #cards .card.bad{border-color:#d23b3b}
+html body #btab .card.off{background:#fdeedd;border-color:#e0702a}
+@media(max-width:980px){
+  html body .pvcol>.panel:not(:first-child){flex:0 1 auto;min-height:0;overflow:auto}
+  html body #s-gen>.pvcol>.panel:first-child{display:flex;flex-direction:column;flex:1 1 0;min-height:200px;overflow:hidden}
+  html body #s-gen .pvcol #pad{flex:1 1 0;height:auto;min-height:110px;margin:8px 0}
+}
+</style>
 
+
+<style id="vhPatch">
+/* ===== Chỉnh dấu: khối phải gộp thanh nút + thông số ===== */
+html body #s-mark #rightBlock{display:flex;flex-direction:column;gap:12px;min-width:0}
+html body #s-mark #rightBlock>#mkbar{margin:0}
+html body #s-mark #rightBlock>#panel{background:none;border:0;box-shadow:none;padding:0;margin:0;border-top:1px solid var(--line);padding-top:12px;flex:1 1 auto}
+html body #s-mark>.ctcol>#rightBlock{flex:1 1 auto}
+html body #s-mark>.pvcol{padding:0}
+html body #s-mark #rightBlock>#panel{border-radius:0}
+html body #s-mark #panel .actions{gap:6px}
+html body #s-mark #panel .actions .ib{min-width:0;height:32px;padding:0 10px;gap:5px;font-size:13px}
+html body #s-mark #panel .actions .ib .icon{width:16px;height:16px}
+
+#cardsFold{display:none}
+@media(max-width:980px){
+  html body #s-mark #cards{position:relative}
+  html body #s-mark #cardsFold{display:inline-flex;position:absolute;top:6px;right:6px;z-index:2;width:30px;min-width:30px;height:30px;min-height:30px;padding:0}
+  html body #s-mark #cardsFold .icon{width:18px;height:18px;transition:transform .2s}
+  html body #s-mark #cards.fold #cardsFold .icon{transform:rotate(180deg)}
+  html body #s-mark #cards.fold .caserow:not(.cur){display:none}
+  html body #s-mark #cards.fold .caserow h3{display:none}
+  html body #s-mark #cards.fold .card svg{max-height:60px}
+  html body #s-mark #cards.fold .card .name{font-size:12px}
+  html body #s-mark #cards.fold{padding-right:44px}
+  html body #s-mark.mk-all>.pvcol{position:static;max-height:none;overflow:visible;background:none}
+  html body #s-mark.mk-all #cards{position:sticky;top:calc(var(--hh,0px) + 4px);z-index:3;max-height:none;overflow:visible;margin-bottom:14px;box-shadow:0 -12px 0 0 var(--bg)}
+}
+
+html body .kpairhd{margin-bottom:12px}
+html body .kpairhd .kpairbar{margin:0;flex:1 1 auto;justify-content:flex-end;flex-wrap:wrap}
+html body .kpairhd #pair{width:6ch;min-height:32px;height:32px;border-radius:999px;padding:0 8px;font-size:15px;text-align:center}
+html body .kghd{margin:0 0 4px}
+html body #kgCnt{margin:0;white-space:nowrap}
+html body #zero:has(.zn:not(:empty)){width:auto;min-width:32px;padding:0 10px;gap:5px;border-radius:999px}
+html body #zero .zn{font-size:13px;font-weight:600}
+
+/* Bộ dấu: ô có sẵn tô xanh, chữ hint mờ, ô hẹp thì ẩn tên */
+html body #s-gen .slots{grid-template-columns:repeat(9,minmax(0,1fr))}
+html body #s-gen .slots.two{grid-template-columns:repeat(7,minmax(0,1fr))}
+html body #s-gen .slot{container-type:inline-size;min-width:0}
+html body #s-gen .slot.ok{background:color-mix(in srgb,var(--accent) 12%,var(--card));border-color:color-mix(in srgb,var(--accent) 32%,var(--line))}
+html body #s-gen .slot.ok[aria-pressed="true"]{border-color:var(--accent)}
+html body #s-gen .slot small{color:color-mix(in srgb,var(--muted) 55%,transparent);font-size:10px;text-align:center;line-height:1.2}
+html body #s-gen .slot b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@container (max-width:62px){html body #s-gen .slot b,html body #s-gen .slot small{display:none}}
+
+@media(max-width:980px){
+  html body #s-mark>.pvcol{position:static;max-height:none;overflow:visible;z-index:5;padding:0}
+  html body #s-mark:not(.mk-all)>.pvcol:has(#cards.fold){position:sticky;top:calc(var(--hh,0px) + 4px);background:var(--bg);box-shadow:0 -12px 0 0 var(--bg)}
+  html body #s-mark #cards{max-height:none;overflow:visible}
+}
+
+@media(max-width:980px){
+  html body #s-mark #cards{margin-bottom:8px}
+  html body #s-mark #cardsFold{display:inline-flex;align-items:center;justify-content:center;position:absolute;top:auto;right:auto;left:50%;bottom:-16px;transform:translateX(-50%);width:32px;min-width:32px;height:32px;min-height:32px;padding:0;margin:0;border:1px solid var(--line);border-radius:50%!important;background:var(--card);color:var(--accent);cursor:pointer;box-shadow:0 0 0 5px var(--bg);z-index:4;transition:background .2s,border-color .2s,box-shadow .2s,transform .2s}
+  html body #s-mark #cardsFold:hover .icon{transform:translateY(-1.5px)}
+  html body #s-mark #cards.fold #cardsFold:hover .icon{transform:rotate(180deg) translateY(-1.5px)}
+  html body #s-mark #cardsFold:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  html body #s-mark #cards{padding-bottom:14px}
+  html body #s-mark #cardsFold:hover{background:color-mix(in srgb,var(--accent) 10%,var(--card));border-color:var(--accent);transform:translateX(-50%) scale(1.08)}
+  html body #s-mark #cardsFold:active{transform:translateX(-50%) scale(.96)}
+  html body #s-mark #cardsFold .icon{width:18px;height:18px;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+  html body #s-mark #cards.fold{padding-right:16px}
+  html body #s-mark #cards .caserow{transition:opacity .2s ease}
+  html body #s-mark #cards.fading .caserow{opacity:0}
+  html body #s-mark #cards.anim{clip-path:inset(-14px -14px -20px -14px)}
+}
+@media(prefers-reduced-motion:reduce){html body #s-mark #cards *,html body #s-mark #cardsFold{transition:none!important}}
+#kScope .ks-d:empty{display:none}
+html body #kScope #ksBtn{margin-left:auto}
+html body #kScope{align-items:center}
+html body #exCheck .exrow{grid-template-columns:auto 92px minmax(0,1fr) auto;gap:4px 8px;padding:8px 10px}
+html body #exCheck .exv{overflow-wrap:break-word;word-break:normal;min-width:0}
+html body #exCheck .exrow button{margin-left:auto}
+/* ===== Tooltip chung: mọi phần tử có data-qtip ===== */
+#qtipPop{position:fixed;left:0;top:0;z-index:10000;max-width:min(340px,calc(100vw - 16px));padding:8px 11px;border-radius:10px;background:var(--ink);color:var(--card);font-size:12.5px;line-height:1.55;white-space:pre-line;box-shadow:0 8px 24px -8px rgba(20,47,102,.5);pointer-events:none;opacity:0;transition:opacity .12s}
+#qtipPop.on{opacity:1}
+html body button.ib.qi{min-width:26px;width:26px;min-height:26px;height:26px;padding:0;border-color:transparent;background:transparent;color:var(--muted);cursor:help}
+html body button.ib.qi .icon{width:18px!important;height:18px!important}
+html body #btab button.qi{font:700 15px/1 Inter,sans-serif;border:1.5px solid currentColor;border-radius:50%!important;width:24px;min-width:24px;height:24px;min-height:24px;color:var(--muted)}
+html body #btab button.qi:hover{color:var(--accent)}
+html body button.ib.qi:hover:not(:disabled),html body button.ib.qi:focus-visible{color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.hdl{display:inline-flex;align-items:center;gap:4px}
+.hdl h2{margin:0!important}
+.mp-sp{flex:1 1 0;min-width:0}
+
+/* ===== Mẫu SVG tổng hợp: dồn gọn ===== */
+html body #sheetPanel .sh-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:0}
+html body #sheetPanel .sh-hd{margin-bottom:8px}
+html body #sheetPanel .sh-hd h2,html body #sheetPanel #importBox h2.sm{margin:0}
+html body #sheetPanel .sh-tools{display:inline-flex;align-items:center;gap:2px}
+html body #sheetPanel .sh-main{margin-bottom:6px}
+html body #sheetPanel #sheetFilter{min-width:0;max-width:170px}
+html body #sheetPanel #sheetCount{margin:0 0 6px}
+html body #sheetPanel .smap{grid-template-columns:repeat(8,minmax(0,1fr));margin:6px 0}
+html body #sheetPanel #cellDetail:empty{display:none}
+html body #sheetPanel #importBox{margin:8px 0 0;padding:8px 10px}
+
+/* ===== Dựng chữ: tuỳ chọn cùng hàng với nút ===== */
+html body .gen-opts{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-left:auto}
+html body .gen-opts label.check{margin:0}
+#genInfo:empty{display:none}
+html body #genOut:not(:has(#genTiles:not(:empty))):not(:has(#genInfo:not(:empty))){display:none}
+
+/* ===== Chỉnh dấu: bố cục gọn, icon hoá ===== */
+html body #s-mark #panel .mp-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+html body #s-mark #panel .mp-chip{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--accent) 7%,var(--card));font-size:13px;white-space:nowrap}
+html body #s-mark #panel .mp-chip small{color:var(--muted);font-size:12px}
+html body #s-mark #panel .mp-chip .sw,html body #s-mark #panel .mp-hd .sw{margin:0}
+html body #s-mark #panel .mp-chip.has-tip{cursor:help}
+html body #s-mark #panel .mp-chip.warn{background:#fdeceb;color:#b3261e}
+html body #s-mark #panel .mp-chip.warn .icon{width:16px!important;height:16px!important}
+html body #s-mark #panel .mp-chip.mute{color:var(--muted)}
+html body #s-mark #panel .mp-acts{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-left:auto}
+html body #s-mark #panel .mp-vs{width:1px;height:18px;background:var(--line);margin:0 2px}
+html body #s-mark #panel .mp-cards{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+html body #s-mark #panel .mp-card{border:1px solid var(--line);border-radius:12px;padding:6px 10px 8px}
+html body #s-mark #panel .mp-hd{display:flex;align-items:center;gap:6px;min-height:30px}
+html body #s-mark #panel .mp-hd b{font-size:13.5px}
+html body #s-mark #panel .mp-hd small{color:var(--muted);font-size:12px}
+html body #s-mark #panel .mp-xy{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:2px 16px}
+html body #s-mark #panel .mp-ax{display:grid;grid-template-columns:22px minmax(0,1fr) 62px;gap:8px;align-items:center;min-height:34px}
+html body #s-mark #panel .mp-ai{display:inline-flex;color:var(--muted);cursor:help}
+html body #s-mark #panel .mp-ai .icon{width:18px!important;height:18px!important}
+html body #s-mark #panel .mp-ax input[type=range]{width:100%;accent-color:var(--accent);margin:0}
+html body #s-mark #panel .mp-ax input[type=number]{width:100%;font:inherit;font-size:13px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:3px 6px;text-align:right}
+html body button.ib.mp-tg{height:28px;min-height:28px;padding:0 10px 0 8px;gap:4px;font-size:12.5px}
+html body button.ib.mp-tg .icon{width:16px!important;height:16px!important}
+html body button.ib.mp-tg[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff)}
+html body #s-mark #panel .mp-hd{flex-wrap:wrap}
+html body #s-mark #panel .mp-hd b{white-space:nowrap}
+html body #s-mark #panel .mp-hd .mp-sp{flex:1 1 8px}
+html body button:has(>.cs){min-width:40px;padding-inline:10px}
+html body .cs{font-family:Inter,sans-serif;font-size:18px;font-weight:600;line-height:1}
+
+
+/* Chỉnh dấu: khối phải luôn kéo dài bằng khối trái (cả Từng chữ lẫn Bảng tổng) */
+@media(min-width:981px){
+  html body #s-mark>.ctcol>#rightBlock{flex:1 1 auto}
+}
+</style>
+<style id="typeCss">
+/* Chồng chữ: ô gõ chữ */
+#stackPanel .stkin{display:flex;align-items:center;gap:8px;flex:1 1 260px;min-width:200px}
+#stackPanel .stkin span{color:var(--muted);font-size:13px}
+html body #stackPanel .stkin input{flex:1;min-width:0;height:40px;font-size:20px;font-weight:600;letter-spacing:.04em}
+#stackChips .chip .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+/* Kerning: khung xem thử to, gõ trực tiếp */
+.kpvw{position:relative;display:flex;flex-direction:column;flex:1 1 0;min-height:300px}
+.kpvw #prevBox{flex:1 1 auto;cursor:text}
+.kpvw:focus-within #prevBox{outline:2px solid var(--accent);outline-offset:-2px}
+html body textarea.kin{position:absolute;left:0;top:0;width:2px;height:2px;min-height:0;padding:0;border:0;opacity:0;resize:none;overflow:hidden;font-size:16px;pointer-events:none;box-shadow:none}
+#prevBox .caret{fill:var(--accent);pointer-events:none;animation:kblink 1.05s steps(1) infinite}
+#prevBox .selr{fill:var(--accent);opacity:.25;pointer-events:none}
+#prevBox .kph{padding:32px 16px;text-align:center}
+@keyframes kblink{50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){#prevBox .caret{animation:none}}
+</style>
+<style id="typeCss2">
+#stackPanel .stkw{position:relative}
+#stackPanel .stkw #stackSvg{cursor:text}
+html body #stackPanel input.stkin{position:absolute;left:0;top:0;width:2px;height:2px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none;box-shadow:none;font-size:16px}
+#stackPanel .stkw:focus-within #stackSvg{outline:2px solid var(--accent);outline-offset:-2px}
+#stackPanel .stkph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none}
+#stackPanel .stkph[hidden]{display:none}
+#stackSvg .stk-caret{stroke:var(--accent);pointer-events:none;animation:kblink 1.05s steps(1) infinite}
+#stackSvg .stk-sel{fill:var(--accent);opacity:.2;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#stackSvg .stk-caret{animation:none}}
+</style>
+<style id="famNameCss">#cards .famhead{display:none}@media(max-width:980px){html body #s-mark #cards.hid{padding:8px 10px}html body #s-mark #cards.hid .famhead{display:block;margin:0;font-size:13px;font-weight:500;line-height:1.3;color:var(--ink);padding-right:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}</style>
+<style id="foldCss2">
+@media(max-width:980px){
+html body #s-mark #cards .caserow:not(.cur){display:none}
+html body #s-mark #cards.hid .caserow{display:none}
+html body #s-mark #cards.fold #cardsFold .icon{transform:none}
+html body #s-mark #cards.fold:not(.hid) #cardsFold:hover .icon{transform:translateY(-1.5px)}
+html body #s-mark #cards.fold.hid #cardsFold .icon{transform:rotate(180deg)}
+}
+</style>
+<style id="uiFix20261209b">
+/* Khối Mẫu SVG tổng hợp: toàn bộ chức năng là icon trên một thanh */
+html body #sheetPanel .sh-tools{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:2px}
+html body #sheetPanel .sh-tools .vsep{width:1px;height:20px;background:var(--line);margin:0 4px;flex:none}
+html body #sheetPanel .sh-main #sheetFilter{flex:1 1 auto;max-width:none;min-width:0}
+/* Họ chữ trái/phải: nút icon */
+html body label.check.tg.ico{padding:0;width:36px;min-width:36px;min-height:36px;justify-content:center}
+html body label.check.tg.ico svg{pointer-events:none}
+/* Chỉnh dấu: họ chữ là một thanh trượt trong một khung viền */
+html body #mkbar>#familyChips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;padding:4px;border:1px solid var(--line);border-radius:22px;background:var(--card);box-sizing:border-box}
+@container (min-width:500px){html body #mkbar>#familyChips{grid-template-columns:repeat(12,minmax(0,1fr))}}
+html body #mkbar #familyChips .chip{min-height:32px;padding:2px 4px;border-radius:999px;border-color:transparent;background:transparent;color:var(--muted);font-size:14px;font-weight:500}
+html body #mkbar #familyChips .chip:hover:not([aria-pressed="true"]){background:var(--md-hover);color:var(--accent);border-color:transparent}
+</style>
+<style id="padViewCss">html body #s-gen #viewGroup button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink,#fff)}html body #s-gen #pad.hand{cursor:grab}html body #s-gen #pad.panning{cursor:grabbing}</style>
+<style id="genNoTitleCss">@media(max-width:980px){html body #s-gen>.pvcol:not(.fold) #padPanel>h2{display:none}html body #s-gen>.pvcol:not(.fold)>#padPanel{padding:10px}html body #s-gen>.pvcol:not(.fold) #padPanel .padwrap{margin:0}}</style>
+<style id="genLayoutPatch">
+html body #s-gen .padwrap{position:relative;flex:1 1 0;min-height:320px;margin:8px 0}
+html body #s-gen .padwrap #pad{position:absolute;inset:0;width:100%;height:100%;margin:0;min-height:0}
+/* nút nổi trên khung vẽ dùng đúng kiểu nút chuẩn của ứng dụng (.group + .ib); ở đây chỉ định vị + bóng cho dễ thấy trên nền vẽ */
+html body #s-gen .padkeep{position:absolute;top:8px;right:8px;z-index:2;width:max-content;box-shadow:0 1px 4px #0002}
+html body #s-gen .padkeep span{display:none}
+html body #s-gen .padkeep button.fill{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff)}
+html body #s-gen .padwrap>.actbar{position:absolute;top:8px;left:8px;right:128px;z-index:2;pointer-events:none}
+html body #s-gen .padwrap>.actbar .group{pointer-events:auto;box-shadow:0 1px 4px #0002}
+html body #s-gen #pad .xt.base{opacity:.45}html body #s-gen #pad .xt.mk{opacity:.5}
+@media(max-width:980px){html body #s-gen .padwrap{min-height:110px}}
+
+#genFold{display:none}
+@media(max-width:980px){
+html body #s-gen>.pvcol{height:350px;max-height:min(350px,calc(100vh - var(--hh,0px) - 16px));overflow:visible;margin-bottom:18px}
+html body #s-gen>.pvcol.fold{height:auto;max-height:none}
+html body #s-gen>.pvcol>#slotsPanel{flex:0 0 auto;max-height:45%;overflow:auto}
+html body #s-gen>.pvcol>#padPanel{display:flex;flex-direction:column;flex:1 1 0;min-height:0;overflow:hidden}
+html body #s-gen>.pvcol.fold>#padPanel{display:none}
+html body #s-gen>.pvcol.fold>#slotsPanel{max-height:none}
+html body #s-gen #genFold{display:inline-flex;align-items:center;justify-content:center;position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);width:32px;min-width:32px;height:32px;min-height:32px;padding:0;border:1px solid var(--line);border-radius:50%!important;background:var(--card);color:var(--accent);cursor:pointer;box-shadow:0 0 0 5px var(--bg);z-index:4}
+html body #s-gen #genFold .icon{width:18px;height:18px;transition:transform .3s}
+html body #s-gen>.pvcol.fold #genFold .icon{transform:rotate(180deg)}
+}
+</style>
+<script id="genPinJs">
+document.addEventListener("DOMContentLoaded",()=>{
+  const g=document.getElementById('s-gen'),pv=g&&g.querySelector('.pvcol'),ct=g&&g.querySelector('.ctcol'),sp=document.getElementById('slotsPanel');
+  if(!pv||!ct||!sp)return;
+  const b=document.createElement('button');b.type='button';b.id='genFold';b.className='ib';
+  b.innerHTML='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>';
+  pv.appendChild(b);
+  const lab=f=>{const n=f?'Mở rộng':'Thu gọn';b.title=n;b.setAttribute('aria-label',n);b.setAttribute('aria-expanded',String(!f))};
+  const DUR=320,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;let busy=false;
+  const H=()=>pv.getBoundingClientRect().height;
+  const poke=()=>window.dispatchEvent(new Event('resize'));
+  const run=(from,to,done)=>{pv.style.height=from+'px';pv.classList.add('anim');void pv.offsetHeight;
+    pv.style.transition='height '+DUR+'ms cubic-bezier(.2,.7,.2,1)';pv.style.height=to+'px';
+    let fin=false;const end=()=>{if(fin)return;fin=true;pv.style.transition='';pv.style.height='';pv.classList.remove('anim','fading');busy=false;done&&done();poke()};
+    pv.addEventListener('transitionend',e=>{if(e.target===pv&&e.propertyName==='height')end()});setTimeout(end,DUR+80)};
+  b.addEventListener('click',()=>{if(busy)return;busy=true;
+    const folding=!pv.classList.contains('fold');lab(folding);
+    if(reduce){pv.classList.toggle('fold',folding);busy=false;poke();return}
+    const h0=H();
+    if(folding){                       // đo chiều cao đích rồi trả lại, mờ nội dung và thu chiều cao
+      pv.classList.add('fold');const h1=H();pv.classList.remove('fold');void pv.offsetHeight;
+      pv.classList.add('fading');run(h0,h1,()=>pv.classList.add('fold'));
+    }else{                              // mở: hiện nội dung (đang mờ), đo, rồi trượt chiều cao và hiện dần
+      pv.classList.add('fading');pv.classList.remove('fold');const h1=H();
+      run(h0,h1);requestAnimationFrame(()=>requestAnimationFrame(()=>pv.classList.remove('fading')));
+    }});
+  lab(pv.classList.contains('fold'));
+  const mq=matchMedia('(max-width:980px)');
+  const place=()=>{if(sp.parentNode!==ct)ct.insertBefore(sp,ct.firstChild);if(!mq.matches)pv.classList.remove('fold');lab(pv.classList.contains('fold'))};
+  (mq.addEventListener?mq.addEventListener('change',place):mq.addListener(place));place();
+});
+</script>
+
+<style id="genFoldFx">
+/* màn rộng: giữ như trước (khối không dính, là mốc định vị) — thay cho style inline cũ */
+@media(min-width:981px){html body #s-gen>.pvcol{position:relative;top:auto}}
+@media(max-width:980px){
+  html body #s-gen #padPanel>.actbar,html body #s-gen #padPanel>.padwrap,html body #s-gen #padPanel>.note{transition:opacity .2s ease}
+  html body #s-gen>.pvcol.fading #padPanel>.actbar,html body #s-gen>.pvcol.fading #padPanel>.padwrap,html body #s-gen>.pvcol.fading #padPanel>.note{opacity:0}
+  html body #s-gen>.pvcol.anim{clip-path:inset(-14px -14px -24px -14px)}
+  html body #s-gen #genFold{transition:background .2s,border-color .2s,box-shadow .2s,transform .2s}
+  html body #s-gen #genFold:hover{background:color-mix(in srgb,var(--accent) 10%,var(--card));border-color:var(--accent);transform:translateX(-50%) scale(1.08)}
+  html body #s-gen #genFold:active{transform:translateX(-50%) scale(.96)}
+  html body #s-gen #genFold:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  html body #s-gen #genFold .icon{transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+  html body #s-gen #genFold:hover .icon{transform:translateY(-1.5px)}
+  html body #s-gen>.pvcol.fold #genFold:hover .icon{transform:rotate(180deg) translateY(-1.5px)}
+}
+@media(prefers-reduced-motion:reduce){html body #s-gen>.pvcol *,html body #s-gen #genFold{transition:none!important}}
+</style>
+<style id="genNarrowSlots">
+@media(max-width:980px){
+html body #s-gen .slots,html body #s-gen .slots.two{grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:4px;margin:6px 0}
+html body #s-gen .slot{padding:4px 2px}
+html body #s-gen .slot svg{height:26px}
+html body #s-gen .slot b,html body #s-gen .slot small{display:none}
+}
+</style>
+<style id="genEqualH">
+html body #s-gen>.pvcol{padding:0}
+@media(min-width:981px){html body #s-gen>.pvcol,html body #s-gen>.ctcol{align-self:stretch;height:auto}}
+</style>
+<style id="genPinFit">
+@media(max-width:980px){
+html body #s-gen>.pvcol>#padPanel{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;height:100%;overflow:hidden;padding:8px 10px}
+html body #s-gen #padPanel>h2{margin:0 0 4px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:none}
+html body #s-gen #padPanel>.actbar{flex:none;gap:4px 6px}
+html body #s-gen #padPanel .group{padding:1px}
+html body #s-gen #padPanel .group>button.ib{width:28px;min-width:28px;height:28px;min-height:28px}
+html body #s-gen #padPanel .padwrap{flex:1 1 0;min-height:60px;margin:6px 0 0}
+html body #s-gen>.pvcol.fold{height:auto}
+html body #s-gen>.pvcol.fold>#padPanel{display:flex;flex-direction:column;justify-content:center;align-items:stretch;height:auto;padding-top:8px;padding-bottom:8px}
+html body #s-gen>.pvcol.fold #padPanel>h2{margin:0;line-height:1.3}
+html body #s-gen>.pvcol.fold #padPanel>.actbar,html body #s-gen>.pvcol.fold #padPanel>.padwrap,html body #s-gen>.pvcol.fold #padPanel>.note{display:none}
+}
+</style>
+<style id="viewIconsCss">
+html body .vgrp{display:inline-flex;gap:4px;align-items:center}
+html body .vgrp .vt{width:32px;min-width:32px;padding:0}
+html body .vgrp .vt[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff)}
+</style>
+<style id="genGlyphView">
+html body #s-gen .slot.glyph{cursor:pointer}
+html body #s-gen .slot.glyph[aria-pressed="true"]{border:2px solid var(--accent)}
+html body #s-gen #padPanel.vo .actbar .group:not(#viewGroup),html body #s-gen #padPanel.vo .padkeep{opacity:.35;pointer-events:none}
+</style>
+<style id="onStateFix">
+/* ===== Nút đang BẬT luôn là nền xanh đặc + icon/chữ trắng, kể cả khi rê chuột / nhấn =====
+   Nguyên nhân cũ: #mkbar .ib { background:none } (có ID) đè luật "bật = xanh"; các luật :hover (button:hover, #mkbar .ib:hover...)
+   đổi nền nút bật sang xanh nhạt trong khi icon/chữ vẫn trắng. :is(#mkbar,body) chỉ để nâng độ ưu tiên lên mức ID cho mọi nơi.
+   (Menu trượt .slide.on đã tự có !important nên không bị ảnh hưởng.) */
+html :is(#mkbar,body) :is(button,summary)[aria-pressed="true"]:not(.slot):not(.pvsw),
+html :is(#mkbar,body) .pix.on>summary{
+  background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff);opacity:1;filter:none}
+html :is(#mkbar,body) :is(button,summary)[aria-pressed="true"]:not(.slot):not(.pvsw):hover:not(:disabled),
+html :is(#mkbar,body) .pix.on>summary:hover{
+  background:color-mix(in srgb,var(--accent) 82%,#000);border-color:color-mix(in srgb,var(--accent) 82%,#000);
+  color:var(--accent-ink,#fff);opacity:1;filter:none}
+html :is(#mkbar,body) :is(button,summary)[aria-pressed="true"]:not(.slot):not(.pvsw):active:not(:disabled),
+html :is(#mkbar,body) .pix.on>summary:active{
+  background:color-mix(in srgb,var(--accent) 68%,#000);border-color:color-mix(in srgb,var(--accent) 68%,#000);
+  color:var(--accent-ink,#fff);opacity:1;filter:none}
+/* Nút xanh đặc (.fill: Xuất PNG, Chốt… · .fix: Dựng lại) rê chuột = xanh đậm rõ, chữ trắng giữ nguyên */
+html body button.fill:hover:not(:disabled),html body .btn.fill:hover:not(:disabled),
+html body button.fix:hover:not(:disabled),html body #fixAll:hover:not(:disabled){
+  background:color-mix(in srgb,var(--accent) 82%,#000);border-color:color-mix(in srgb,var(--accent) 82%,#000);color:#fff;filter:none}
+html body button.fill:active:not(:disabled),html body .btn.fill:active:not(:disabled),
+html body button.fix:active:not(:disabled),html body #fixAll:active:not(:disabled){
+  background:color-mix(in srgb,var(--accent) 68%,#000);border-color:color-mix(in srgb,var(--accent) 68%,#000);color:#fff;filter:none}
+/* 2 nút bật/tắt dạng icon (Cùng bộ · HOA↔thường): nút vuông tròn 30px, icon 18px */
+html body #s-mark #panel button.ib.mp-tg:not(:has(span)){width:30px;min-width:30px;height:30px;min-height:30px;padding:0;gap:0}
+html body #s-mark #panel button.ib.mp-tg:not(:has(span)) .icon{width:18px!important;height:18px!important}
+</style>
 </head>
 <body>
 <script>var IC={ok:'<svg class="icon sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',warn:'<svg class="icon sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 19h18z"/><path d="M12 10v4"/><path d="M12 17h.01"/></svg>',arrow:'<svg class="icon sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',l:'<svg class="icon sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>',r:'<svg class="icon sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',u:'<svg class="icon sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',d:'<svg class="icon sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',x:'<svg class="icon sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'};</script>
@@ -1220,44 +1608,40 @@ html body #exTop.fading #exCheckBody .exrow,html body #exTop.fading #exBar #name
   </section>
   <section class="step split" id="s-gen" hidden>
     <div class="bar jbar span"><button type="button" data-save="draw">Xuất JSON vẽ dấu</button><label class="btn" for="in-draw">Nhập JSON vẽ dấu</label><input id="in-draw" data-load="draw" type="file" accept=".json"><button type="button" id="gHelpBtn" class="ib" style="margin-left:auto" aria-label="Hướng dẫn" title="Hướng dẫn vẽ dấu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8M12 17h.01"/></svg><span>Hướng dẫn</span></button></div>
-    <div class="pvcol"><div class="panel"><h2 id="slotTitle">Dấu</h2>
-      <div class="actbar"><div class="group"><button id="undoBtn" type="button">undoBtn</button><button id="redoBtn" type="button">redoBtn</button></div><div class="group"><button id="mvL" type="button" aria-label="Dời trái">←</button><button id="mvU" type="button" aria-label="Dời lên">↑</button><button id="mvD" type="button" aria-label="Dời xuống">↓</button><button id="mvR" type="button" aria-label="Dời phải">→</button></div><div class="group" id="scaleGroup"><button id="smaller" type="button" aria-label="Thu nhỏ">−</button><button id="bigger" type="button" aria-label="Phóng to">+</button></div><div class="group"><button id="flipH" type="button">flipH</button><button id="flipV" type="button">flipV</button></div></div>
-      <svg id="pad" role="img" aria-label="Xem và tô dấu"></svg>
+    <div class="pvcol"><div class="panel" id="padPanel"><h2 id="slotTitle">Dấu</h2>
+      <div class="padwrap"><div class="actbar"><div class="group"><button id="undoBtn" type="button">undoBtn</button><button id="redoBtn" type="button">redoBtn</button></div><div class="group"><button id="mvL" type="button" aria-label="Dời trái">←</button><button id="mvU" type="button" aria-label="Dời lên">↑</button><button id="mvD" type="button" aria-label="Dời xuống">↓</button><button id="mvR" type="button" aria-label="Dời phải">→</button></div><div class="group" id="scaleGroup"><button id="smaller" type="button" aria-label="Thu nhỏ">−</button><button id="bigger" type="button" aria-label="Phóng to">+</button></div><div class="group"><button id="flipH" type="button">flipH</button><button id="flipV" type="button">flipV</button></div><div class="group" id="viewGroup"><button id="handBtn" type="button" aria-pressed="false">hand</button><button id="zOutBtn" type="button">zo</button><button id="zInBtn" type="button">zi</button><button id="fitBtn" type="button">fit</button></div></div><svg id="pad" role="img" aria-label="Xem và tô dấu"></svg><div class="padkeep group"><button id="keepBtn" type="button" class="fill">Chốt</button><button id="wipeBtn" type="button">Trắng</button><button id="autoBtn" type="button">Mặc định</button></div></div>
       <div class="note" id="padHelp" hidden></div>
-      <div class="bar"><button id="keepBtn" type="button" class="fill">Chốt</button><button id="wipeBtn" type="button">Trắng</button><button id="autoBtn" type="button">Mặc định</button></div>
-    </div>
-    <div class="panel"><div class="phead"><h2>Bộ dấu</h2>
-      <label class="check" title="Không bật thì chữ HOA dùng dấu của chữ thường"><input id="upperChk" type="checkbox">Dấu riêng cho HOA</label></div>
-      <div class="slots" id="slots"></div>
     </div>
     </div>
     <div class="ctcol">
-    <div class="panel" id="sheetPanel" tabindex="-1"><h2>Mẫu SVG tổng hợp</h2>
-      <div class="bar"><button id="sheetBtn" type="button" class="fill" title="Mẫu 16 ô: Ấ Ề Ổ ẫ ắ ằ ẳ Ẵ Ơ ơ Ư ư ỳ ị Đ đ. Trên mỗi ô có chữ Inter cỡ 200, dưới là chữ gốc của font cỡ 200 (hint xám, Ơ ơ Ư ư là O o U u đen đặc). Vẽ dấu vào layer “dau”; nạp lại sẽ tự nhận vị trí mũ/trăng và dấu thanh.">Tải mẫu SVG</button><button id="sheetPick" type="button" title="Chọn file đã vẽ. Trình duyệt hỗ trợ sẽ nhớ file để nạp lại một chạm.">Nạp file đã vẽ…</button><button id="sheetUndo" type="button" disabled title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác">↶</button><button id="sheetRedo" type="button" disabled title="Làm lại (Ctrl+Shift+Z)" aria-label="Làm lại">↷</button><button id="sheetBack" type="button" disabled title="Trả các ô về trạng thái trước lần nạp gần nhất">Quay lại trước lần nạp</button><button id="sheetReload" type="button" disabled title="Đọc lại đúng file vừa chọn sau khi bạn lưu ở Illustrator">Nạp lại</button><input id="sheetFile" type="file" accept=".svg,image/svg+xml" hidden></div>
+    <div class="panel" id="slotsPanel"><div class="phead"><h2>Bộ dấu</h2>
+      <label class="check" title="Không bật thì chữ HOA dùng dấu của chữ thường"><input id="upperChk" type="checkbox">Dấu riêng cho HOA</label></div>
+      <div class="slots" id="slots"></div>
+    </div>
+    <div class="panel" id="sheetPanel" tabindex="-1">
+      <div class="sh-row sh-hd"><h2>Mẫu SVG tổng hợp</h2><span class="mp-sp"></span><span class="sh-tools"><button id="sheetBtn" type="button">Tải mẫu SVG</button><button id="sheetPick" type="button">Nạp file đã vẽ</button><button id="sheetReload" type="button" disabled>⟳</button><span class="vsep" aria-hidden="true"></span><button id="sheetSave" type="button">Lưu bộ ô…</button><button id="sheetLoad" type="button">Nạp bộ ô…</button><span class="vsep" aria-hidden="true"></span><button id="sheetUndo" type="button" disabled>↶</button><button id="sheetRedo" type="button" disabled>↷</button><button id="sheetBack" type="button" disabled>↺</button></span></div>
+      <div class="sh-row sh-main"><select id="sheetFilter" aria-label="Lọc ô"><option value="">Hiện tất cả ô</option><option value="wn">Chỉ ô cam (cần xem lại)</option><option value="todo">Chỉ ô chưa vẽ</option><option value="ok">Chỉ ô đã vẽ ổn</option></select><input id="sheetFile" type="file" accept=".svg,image/svg+xml" hidden><input id="sheetJson" type="file" accept=".json,application/json" hidden></div>
       <div class="note" id="sheetCount"></div>
-      <div class="bar"><select id="sheetFilter" aria-label="Lọc ô"><option value="">Hiện tất cả ô</option><option value="wn">Chỉ ô cam (cần xem lại)</option><option value="todo">Chỉ ô chưa vẽ</option><option value="ok">Chỉ ô đã vẽ ổn</option></select><button id="sheetSave" type="button" title="Lưu các ô đã học ra file JSON để dùng lại cho font khác">Lưu bộ ô…</button><button id="sheetLoad" type="button" title="Nạp bộ ô đã lưu (tự đổi tỉ lệ theo cỡ em của font)">Nạp bộ ô…</button><input id="sheetJson" type="file" accept=".json,application/json" hidden></div>
       <div class="smap" id="sheetMap" role="group" aria-label="Bản đồ ô mẫu"></div>
       <div class="note" id="cellDetail"></div>
       <div class="adv">
-      <div id="importBox" class="drop"><h2 class="sm">Nhập dấu lẻ cho từng ô</h2><textarea id="svgText" rows="3" placeholder="Dán mã SVG vào đây (hoặc kéo thả file .svg)" aria-label="Mã SVG"></textarea>
-        <div class="bar"><label class="btn fill" for="svgFile">Tải file SVG</label><input id="svgFile" type="file" accept=".svg,image/svg+xml" multiple><button id="svgApply" type="button">Dùng mã đã dán</button></div></div>
+      <div id="importBox" class="drop"><div class="sh-row"><h2 class="sm">Nhập dấu lẻ cho từng ô</h2><span class="mp-sp"></span><button id="svgPick" type="button" class="ib" aria-label="Tải file SVG" title="Tải file SVG (hoặc kéo thả file .svg)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg></button><input id="svgFile" type="file" accept=".svg,image/svg+xml" multiple><button id="svgApply" type="button" class="ib" aria-label="Dán mã SVG từ clipboard" title="Dán mã SVG từ clipboard"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M9 11h6M9 15h6"/></svg></button></div></div>
       </div>
     </div>
-    <div class="panel"><h2>Dựng chữ</h2>
+    <div class="panel"><div class="phead"><h2>Dựng chữ</h2><span class="gen-opts"><label class="check" title="Font đã đủ chữ Việt: bật để thay bằng dấu của bạn"><input id="replaceChk" type="checkbox">Dựng lại chữ đã có</label><label class="check" title="Mặc định: nếu font đã có Ơ Ư thì lấy luôn chữ đó rồi ghép dấu thanh của O U sang. Chỉ bật khi font chưa có Ơ Ư và bạn muốn dựng râu từ bộ dấu."><input id="hornChk" type="checkbox">Vẽ râu cho Ơ Ư</label></span></div>
       <div class="bar">
-        <div class="optrow"><span class="optl">Khoảng cách dấu</span><span id="gapSeg" class="chips seg" role="group" aria-label="Khoảng cách dấu"><button type="button" class="chip" data-v="1" aria-pressed="true" title="Dấu sát chữ">Sát</button><button type="button" class="chip" data-v="2" aria-pressed="false" title="Cách 2 đơn vị">2</button><button type="button" class="chip" data-v="3" aria-pressed="false" title="Cách 3 đơn vị">3</button></span><select id="gap" hidden><option value="1">1 (sát)</option><option value="2">2</option><option value="3">3</option></select></div>
-        <div class="optrow"><span class="optl">Dấu thanh trên mũ/trăng</span><span id="toneSeg" class="chips seg" role="group" aria-label="Dấu thanh trên mũ/trăng"><button type="button" class="chip" data-v="stack" aria-pressed="true" title="Dấu thanh chồng lên trên mũ/trăng">Chồng lên</button><button type="button" class="chip" data-v="side" aria-pressed="false" title="Dấu thanh lệch sang phải mũ/trăng">Lệch phải</button></span><select id="tonePos" hidden><option value="stack">chồng lên trên</option><option value="side">lệch sang phải</option></select></div>
-        <label class="check"><input id="replaceChk" type="checkbox">Dựng lại cả chữ đã có</label>
-        <label class="check" title="Mặc định: nếu font đã có Ơ Ư thì lấy luôn chữ đó rồi ghép dấu thanh của O U sang. Chỉ bật khi font chưa có Ơ Ư và bạn muốn dựng râu từ bộ dấu."><input id="hornChk" type="checkbox">Vẽ râu cho Ơ Ư</label>
+        <div class="optpair"><div class="optrow"><span class="optl ico" role="img" aria-label="Khoảng cách dấu" title="Khoảng cách dấu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6 12 3l3.5 3"/><rect x="6" y="16" width="12" height="5" rx="1.5"/><path d="M12 8v6M10.3 9.7 12 8l1.7 1.7M10.3 12.3 12 14l1.7-1.7"/></svg></span><span id="gapSeg" class="chips seg" role="group" aria-label="Khoảng cách dấu"><button type="button" class="chip" data-v="1" aria-pressed="true" title="Dấu sát chữ">Sát</button><button type="button" class="chip" data-v="2" aria-pressed="false" title="Cách 2 đơn vị">2</button><button type="button" class="chip" data-v="3" aria-pressed="false" title="Cách 3 đơn vị">3</button></span><select id="gap" hidden><option value="1">1 (sát)</option><option value="2">2</option><option value="3">3</option></select></div>
+        <div class="optrow"><span class="optl ico" role="img" aria-label="Dấu thanh trên mũ/trăng" title="Dấu thanh trên mũ/trăng"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21h9"/><path d="M5.5 15 8.5 12l3 3"/><path d="M8.5 9.5 10.5 5"/><path d="M15.5 10h5M18.2 7.5l2.5 2.5-2.5 2.5"/></svg></span><span id="toneSeg" class="chips seg" role="group" aria-label="Dấu thanh trên mũ/trăng"><button type="button" class="chip" data-v="stack" aria-pressed="true" title="Dấu thanh chồng lên trên mũ/trăng">Chồng lên</button><button type="button" class="chip" data-v="side" aria-pressed="false" title="Dấu thanh lệch sang phải mũ/trăng">Lệch phải</button></span><select id="tonePos" hidden><option value="stack">chồng lên trên</option><option value="side">lệch sang phải</option></select></div></div>
       </div>
       <div class="bar"><button id="genBtn" type="button" class="fill">Dựng nhanh</button><button id="ungenBtn" type="button">Bỏ chữ đã dựng</button><span id="buildNote" class="note"></span></div>
-      <div id="genInfo" class="note"></div>
-      <div class="tiles" id="genTiles"></div>
     </div>
+    </div>
+    <div class="panel span" id="genOut"><div id="genInfo" class="note"></div>
+      <div class="tiles" id="genTiles"></div>
     </div>
   </section>
   <section class="step split" id="s-mark" hidden><div class="bar jbar span"><button type="button" data-save="mark">Xuất JSON chỉnh dấu</button><label class="btn" for="in-mark">Nhập JSON chỉnh dấu</label><input id="in-mark" data-load="mark" type="file" accept=".json"></div><div id="markInfo" class="note span"></div><div class="pvcol">
-    <div id="cards"></div>
+    <div id="cards" class="panel"></div>
     </div><div class="ctcol">
     <div class="chips" id="familyChips"></div>
     <div class="chips" style="margin:10px 0">
@@ -1275,17 +1659,18 @@ html body #exTop.fading #exCheckBody .exrow,html body #exTop.fading #exBar #name
       <div class="stkhead"><h2 class="sm">Chồng chữ cùng họ</h2><button id="stkMin" type="button" aria-expanded="true" title="Thu gọn / mở rộng khung">Thu gọn</button></div>
       <div class="stkbody">
         <div class="stkbar">
+          <button id="stkSync" type="button" title="Quay về chữ đang chọn ở hàng chip họ chữ">Chữ đang chọn</button>
           <div class="seg" id="stkMode" role="group" aria-label="Chế độ tô"><button type="button" data-stk-mode="base" aria-pressed="true" title="Tô thân chữ, dấu để mờ">Tô chữ</button><button type="button" data-stk-mode="mark" aria-pressed="false" title="Tô dấu mũ / trăng / râu">Tô dấu mũ</button><button type="button" data-stk-mode="tone" aria-pressed="false" title="Tô dấu thanh (huyền, hỏi, ngã, sắc, nặng)">Tô dấu thanh</button><button type="button" data-stk-mode="all" aria-pressed="false" title="Tô tất cả theo màu từng phần">Tất cả</button></div>
-          <div class="seg" id="stkCase" role="group" aria-label="Chữ thường hay HOA"><button type="button" data-stk-case="0" aria-pressed="true">Thường</button><button type="button" data-stk-case="1" aria-pressed="false">HOA</button></div>
+          <div class="seg" id="stkCase" role="group" aria-label="Chữ thường hay HOA"><button type="button" data-stk-case="0" aria-pressed="true" title="Chữ thường" aria-label="Chữ thường"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.6" cy="14" r="3.1"/><path d="M9.7 10.9v6.2"/><path d="M14.3 6v11.1"/><circle cx="17.4" cy="14" r="3.1"/></svg></button><button type="button" data-stk-case="1" aria-pressed="false" title="Chữ HOA" aria-label="Chữ HOA"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18 6.5 7l4 11M4 14.5h5"/><path d="M13.5 7v11M13.5 7h3a2.6 2.6 0 0 1 0 5.2h-3M13.5 12.2h3.6a2.9 2.9 0 0 1 0 5.8h-3.6"/></svg></button></div>
         </div>
         <div class="stkbar">
           <label class="check"><input id="stkPer" type="checkbox">Màu theo từng chữ</label>
           <label class="check"><input id="stkLine" type="checkbox">Chỉ viền</label>
-          <label class="stkgap" title="0 = chồng khít; kéo lên để các chữ tách dần ra">Giãn cách <input id="stkGap" type="range" min="0" max="100" step="1" value="0"><output id="stkGapVal">0</output></label>
-          <label class="stkref">Chữ chuẩn <select id="stkRef" aria-label="Chữ chuẩn để đo lệch"></select></label>
+          <label class="stkgap" title="0 = chồng khít; kéo lên để các dấu của mọi chữ đang gõ tách dần ra, cùng một mức">Giãn cách <input id="stkGap" type="range" min="0" max="100" step="1" value="0"><output id="stkGapVal">0</output></label>
+          <label class="stkref">Chuẩn theo <select id="stkRef" aria-label="Chữ chuẩn để đo lệch"></select></label>
           <button id="stkScanBtn" type="button" title="Quét mọi họ chữ, thường và HOA, liệt kê chữ nào lệch so với chữ không dấu">Quét cả bảng</button>
         </div>
-        <svg id="stackSvg" role="img" aria-label="Các chữ cùng họ chồng lên nhau" preserveAspectRatio="xMidYMid meet"></svg>
+        <div class="stkw" id="stkw"><svg id="stackSvg" role="img" aria-label="Các chữ cùng họ chồng lên nhau" preserveAspectRatio="xMidYMid meet"></svg><div class="stkph" id="stkPh" hidden>Bấm vào đây rồi gõ chữ, ví dụ: yen</div><input id="stkText" class="stkin" type="text" autocomplete="off" spellcheck="false" aria-label="Gõ chữ để chồng"></div>
         <div class="chips" id="stackChips"></div>
         <div id="stackScan" hidden></div>
       </div>
@@ -1307,44 +1692,45 @@ html body #exTop.fading #exCheckBody .exrow,html body #exTop.fading #exBar #name
     <div class="krow1" id="krow1">
         <div class="panel">
       <h2>Xem thử</h2>
-      <textarea id="txt" rows="3">Việt Nam
-AVATAR To Ty Wa
-tương lai ẩn ớ</textarea>
       <div class="bar">
         <label class="check"><input id="cmp" type="checkbox">Hiện bản chưa kerning (mờ)</label>
-        <span class="note">Bấm vào một chữ để chọn cặp (chữ đó + chữ kế bên).</span>
+        <span class="note">Gõ chữ ngay trong khung · bấm vào một chữ để chọn cặp (chữ đó + chữ kế bên).</span>
       </div>
-      <div class="scroll" id="prevBox"></div>
+      <div class="kpvw" id="kpvw"><div class="scroll" id="prevBox"></div><textarea id="txt" class="kin" rows="1" wrap="off" spellcheck="false" autocomplete="off" aria-label="Chữ xem thử (gõ trực tiếp)">Việt Nam
+AVATAR To Ty Wa
+tương lai ẩn ớ</textarea></div>
     </div>
     <div class="kcolR">
-        <div class="panel"><h2>Chỉnh cặp</h2>
+        <div class="panel"><div class="hd kpairhd"><h2>Chỉnh cặp</h2>
       <div class="bar kpairbar">
-        <label>Cặp <input id="pair" type="text" autocomplete="off"></label>
+        <input id="pair" type="text" autocomplete="off" aria-label="Cặp chữ">
         <button id="swap" type="button">⇄ Đổi chiều</button>
-        <label class="check tg" title="Áp dụng cho cả họ chữ bên trái (Á À Ả Ã Ạ Ă Â…)"><input id="famL" type="checkbox" checked>Cả họ chữ trái</label>
-        <label class="check tg" title="Áp dụng cho cả họ chữ bên phải"><input id="famR" type="checkbox" checked>Cả họ chữ phải</label>
-      </div>
+        <label class="check tg ico" title="Áp dụng cho cả họ chữ bên trái (Á À Ả Ã Ạ Ă Â…)" aria-label="Cả họ chữ trái"><input id="famL" type="checkbox" checked><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h11M10 12h11M10 18h11"/><path d="M6 9l-3 3 3 3"/></svg></label>
+        <label class="check tg ico" title="Áp dụng cho cả họ chữ bên phải" aria-label="Cả họ chữ phải"><input id="famR" type="checkbox" checked><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11M3 12h11M3 18h11"/><path d="M18 9l3 3-3 3"/></svg></label>
+      </div></div>
       <div id="kScope" role="status" aria-live="polite" hidden><span class="ks-t" id="ksT"></span><span class="ks-d" id="ksD"></span><button type="button" id="ksBtn"></button></div>
       <div class="row"><span>Kern</span><input id="rng" type="range" min="-60" max="60" step="1"><input id="num" type="number" step="1"></div>
     </div>
-        <div class="panel" id="edPanel"><div class="hd"><h2>Cặp chữ</h2><button id="zero" type="button">Xoá cặp này</button></div>
+        <div class="panel" id="edPanel"><div class="hd"><span class="hdl"><h2>Cặp chữ</h2><button id="kHelp" type="button" class="ib qi" aria-label="Phím tắt và cách kéo" data-qtip="Phím tắt
+← → : chỉnh 1 ô
+Shift + ← → : chỉnh 5 ô
+Alt + ← → : chỉnh 1 đơn vị font
+↑ ↓ : đổi cặp
+Kéo ngang trên hình để dời chữ bên phải."><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8M12 17h.01"/></svg></button></span><button id="zero" type="button">Xoá cặp này</button></div>
       <div id="hint" class="note"></div>
-      <div class="note">Phím: ← → chỉnh 1 ô · Shift 5 ô · Alt 1 đơn vị · ↑ ↓ đổi cặp</div>
       <div id="edWrap"><svg id="ed" class="view" role="img" aria-label="Cặp chữ"></svg></div>
-      <div class="note">Kéo ngang để dời chữ bên phải.</div>
     </div>
     </div>
     </div>
     <div class="krow2" id="krow2">
         <div class="panel" id="kgPanel">
-      <details id="kgDet" open><summary>Kerning: cặp ký tự</summary>
+      <div id="kgDet" open><div class="hd kghd"><h2>Kerning: cặp ký tự</h2><span id="kgCnt" class="note"></span></div>
         <div class="kgbar">
           <div class="seg" id="kgChips"><button type="button" data-f="all" aria-pressed="true">Tất cả</button><button type="button" data-f="la" aria-pressed="false">Latin</button><button type="button" data-f="vi" aria-pressed="false">Tiếng Việt</button><button type="button" data-f="sy" aria-pressed="false">Dấu &amp; số</button></div>
           <label class="check"><input id="kgOnly" type="checkbox">Chỉ hiện cặp có kern</label>
-          <span id="kgCnt" class="note"></span>
         </div>
         <div id="kgGrid"></div>
-      </details>
+      </div>
     </div>
         <div class="panel klist">
       <h2>Các cặp đã chỉnh <span id="cnt" class="note"></span></h2>
@@ -1359,7 +1745,7 @@ tương lai ẩn ớ</textarea>
     <div class="panel"><h2>Toàn bộ glyph</h2>
       <div class="note">Bấm chọn · Shift chọn dải · bấm đúp để sang Xem thử · Ctrl+C chép SVG (dán được trong Xem thử). Viền đứt = chưa gán Unicode.</div>
       <div class="bar gtools"><input id="glQ" type="text" placeholder="Tìm: ký tự, U+1EA0, #số glyph" autocomplete="off" spellcheck="false" aria-label="Tìm glyph">
-        <span id="glF" class="chips"><button type="button" class="chip" data-f="all" aria-pressed="true">Tất cả</button><button type="button" class="chip" data-f="un" aria-pressed="false">Chưa gán Unicode</button><button type="button" class="chip" data-f="map" aria-pressed="false">Đã gán</button></span>
+        <span id="glF" class="chips seg"><button type="button" class="chip" data-f="all" aria-pressed="true">Tất cả</button><button type="button" class="chip" data-f="un" aria-pressed="false">Chưa gán Unicode</button><button type="button" class="chip" data-f="map" aria-pressed="false">Đã gán</button></span>
         <span id="glInfo" class="note"></span></div>
       <div class="bar gtools"><button type="button" id="glAdd" class="fill" disabled>Thêm vào xem thử</button><button type="button" id="glCopy" disabled>Chép SVG</button><button type="button" id="glChars" disabled>Chép ký tự</button><button type="button" id="glAll">Chọn tất cả đang lọc</button><button type="button" id="glNone" disabled>Bỏ chọn</button></div>
       <div id="glGrid" class="ggrid"><button type="button" id="glMore" hidden>Hiện thêm</button></div>
@@ -1390,7 +1776,7 @@ Nghiêng ngả, khuỷu tay, ngoằn ngoèo, Thuỵ Sĩ, 1.250.000 đồng</div>
     <div id="exWrap">
     <div class="panel" id="exTop">
       <div id="exCheck">
-        <div class="exhd"><h2>Soát lỗi trước khi xuất</h2></div>
+        <div class="exhd"><h2>Soát lỗi</h2></div>
         <div id="exCheckBody" role="status" aria-live="polite"></div>
       </div>
       <span class="exvsep" aria-hidden="true"></span>
@@ -9378,6 +9764,22 @@ function preview(f,opt,role,upper){
   if(!r)return{ref,base,set:[],kind:'missing'}; // font không có dấu này: báo thiếu, không vẽ sẵn
   return{ref,base,set:c.custom[k]&&c.custom[k].length?c.custom[k]:placeMark(c,role,r,ref,box(base),base),kind:r.kind};
 }
+// Cùng một bộ dấu (đang vẽ) đặt thử lên các chữ khác để xem tổng thể: â ê ô, ơ ư, dấu thanh trên a e o u i y…
+const MORE={circ:['e','o'],horn:['u'],grave:['e','o','u','i','y'],hook:['e','o','u','i','y'],tilde:['e','o','u','i','y'],acute:['e','o','u','i','y'],dot:['e','o','u','i','y']};
+function previewMore(f,opt,role,upper,set){
+  const list=MORE[role];if(!list||!set||!set.length)return[];
+  const c=context(f,opt),ref=refLetter(role,upper);if(!has(f,ref))return[];
+  const r={set,...offsets(role,set,box(baseOf(f,ref,c.m)))},out=[];
+  const adv=ch=>f.adv(f.cmap.get(ch.codePointAt(0))),gap=c.step(f.upm*.08);
+  let x=adv(ref)+gap;out.edge=x-gap/2;   // mép phải vùng chữ mẫu (chỉ tô được ở bên trái mép này)
+  for(let ch of list){
+    if(upper)ch=ch.toUpperCase();if(!has(f,ch))continue;
+    const base=baseOf(f,ch,c.m),body=role==='dot'&&ch.toLowerCase()==='i'?contours(f,ch):base;
+    out.push({ch,base:shift(body,x,0),set:shift(placeMark(c,role,r,ch,box(base),body),x,0)});
+    x+=adv(ch)+gap;
+  }
+  return out;
+}
 const extraOf=(f,ch,under)=>{const keys=new Set(under.map(key));return contours(f,ch).filter(c=>!keys.has(key(c)))};
 const touches=(a,b)=>{const v=new Set(a.flatMap(c=>c.pts.map(p=>p.join())));return b.some(c=>c.pts.some(p=>v.has(p.join())))};
 /** Chữ kép (Ề…): nếu font đã có Ê thì giữ nguyên Ê, đặt dấu thanh theo chữ anh em cùng họ (Ế, Ể…). */
@@ -9543,7 +9945,7 @@ function addGlyphs(f,glyphs,encode,assemble){
   for(const t of ['hdmx','LTSH','VDMX','DSIG'])delete tabs[t];
   return assemble(tabs,f.sfnt);
 }
-return{VI,ALL,NAMES,ROLES,slot,plan,preview,addGlyphs,detectUnit,has,box,poly,rect};
+return{VI,ALL,NAMES,ROLES,slot,plan,preview,previewMore,addGlyphs,detectUnit,has,box,poly,rect};
 })();
 
 const Kern=(()=>{
@@ -9694,41 +10096,68 @@ function renderEditor(){
   hint.textContent=`${l} → ${r}: ${cells} ô (${v} đơn vị font) · sẽ áp dụng cho ${n} cặp · độ rộng ${l} = ${(al/B).toFixed(1)} ô`;
   $('num').value=cells;$('num').step=ui.snap?1:.1;$('rng').value=Math.max(-60,Math.min(60,cells));$('rng').step=ui.snap?1:.25;
   $('pair').value=l+r;
-  updScope(n,v);
+  updScope(n,v);fitEd();
 }
+/* Cặp chữ: còn chỗ trong khung thì phóng to cho vừa (không làm khung cao thêm) */
+var fitBusy=false;
+function fitEd(){
+  const box=$('ed'),wrap=$('edWrap');if(!box||!wrap||fitBusy)return;
+  const vb=box.viewBox&&box.viewBox.baseVal;if(!vb||!vb.width)return;
+  fitBusy=true;
+  try{
+    box.style.width=`calc(${vb.width} * var(--k) * 1px)`;
+    const r=box.getBoundingClientRect(),cs=getComputedStyle(wrap),
+      aw=wrap.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),
+      ah=wrap.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+    if(r.width>0&&r.height>0&&aw>0&&ah>0){const k=Math.min(aw/r.width,ah/r.height,4);if(k>1.03)box.style.width=(r.width*k)+'px'}
+  }finally{fitBusy=false}
+}
+(()=>{const w=$('edWrap');if(!w)return;let raf=0;const go=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(fitEd)};
+  if(window.ResizeObserver)new ResizeObserver(go).observe(w);else addEventListener('resize',go);
+  document.addEventListener('viethoa-zoom',go)})();
 // Nhãn cảnh báo số cặp bị đổi cùng lúc + nút chuyển nhanh "chỉ cặp này"
 function updScope(n,v){
   const box=$('kScope');if(!box)return;
   const L=sideL(),R=sideR(),full=members(ui.l).length*members(ui.r).length;
   let diff=0;if(n>1)for(const a of L)for(const b of R)if(kern(a,b)!==v)diff++;
-  const zero=$('zero');if(zero)zero.textContent=n>1?`Xoá ${n} cặp`:'Xoá cặp này';
+  const zero=$('zero');if(zero){const t=n>1?`Xoá kerning của ${n} cặp`:'Xoá kerning của cặp này';
+    if(zero.querySelector('svg')){let sp=zero.querySelector('span.zn');if(!sp){sp=document.createElement('span');sp.className='zn';zero.append(sp)}sp.textContent=n>1?String(n):'';zero.title=t;zero.setAttribute('aria-label',t)}else zero.textContent=n>1?`Xoá ${n} cặp`:'Xoá cặp này'}
   if(n>1){
     box.hidden=false;box.className='multi';
     $('ksT').textContent=`Đang sửa ${n} cặp`;
-    $('ksD').innerHTML=`${esc(ui.l)} → ${esc(ui.r)} áp dụng cho cả họ chữ: ${L.length} chữ trái × ${R.length} chữ phải`+(diff?` · <b>${diff} cặp đang có giá trị khác sẽ bị ghi đè</b>`:'');
+    $('ksT').title=`${ui.l} → ${ui.r} áp dụng cho cả họ chữ: ${L.length} chữ trái × ${R.length} chữ phải`;
+    $('ksD').innerHTML=diff?`<b>${diff} cặp</b> sẽ bị ghi đè`:'';
     $('ksBtn').textContent='Chỉ cặp này';$('ksBtn').dataset.m='one';
   }else if(full>1){
     box.hidden=false;box.className='';
     $('ksT').textContent='Đang sửa 1 cặp';
-    $('ksD').textContent=`Chỉ ${ui.l} → ${ui.r}, không đụng tới các chữ cùng họ.`;
+    $('ksT').title=`Chỉ ${ui.l} → ${ui.r}, không đụng tới các chữ cùng họ.`;$('ksD').textContent='';
     $('ksBtn').textContent=`Áp dụng cả họ (${full} cặp)`;$('ksBtn').dataset.m='fam';
   }else box.hidden=true;
 }
 
 // ===== Vẽ: xem thử =====
 function layout(line,useK){
-  const cs=[...line.normalize('NFC')].filter(c=>gid(c)!==undefined);let pen=0;
-  return{it:cs.map((ch,i)=>{const g=gid(ch),o={ch,g,x:pen,a:adv(g)};pen+=o.a+(useK&&i<cs.length-1?kern(ch,cs[i+1]):0);return o})};
+  const all=[...line.normalize('NFC')],cs=all.filter(c=>gid(c)!==undefined);let pen=0;
+  const it=cs.map((ch,i)=>{const g=gid(ch),o={ch,g,x:pen,a:adv(g)};pen+=o.a+(useK&&i<cs.length-1?kern(ch,cs[i+1]):0);return o});
+  const end=it.length?it[it.length-1].x+it[it.length-1].a:0,xs=[];let j=0;     // xs[k] = hoành độ trước ký tự thứ k (để đặt con trỏ)
+  for(const ch of all){if(gid(ch)!==undefined)xs.push(it[j++].x);else xs.push(j<it.length?it[j].x:end)}xs.push(end);
+  return{it,xs};
 }
+const PVX=1.6;let pvL=[],pvLh=1;     // xem thử to hơn cỡ xem chung PVX lần
+const pvPos=(v,i)=>{const ln=v.slice(0,i).split('\n'),li=ln.length-1;return{li,col:[...ln[li].normalize('NFC')].length}};
 function renderPreview(){
-  const lines=$('txt').value.split('\n'),Z=Zoom.k(),L=lines.map(s=>layout(s,true)),U=$('cmp').checked?lines.map(s=>layout(s,false)):[];
+  const ta=$('txt'),box=$('prevBox');
+  if(!ta.value){box.innerHTML='<div class="note kph">Bấm vào đây rồi gõ chữ để xem thử…</div>';pvL=[];hits=[];return}
+  const lines=ta.value.split('\n'),Z=Zoom.k()*PVX,L=lines.map(s=>layout(s,true)),U=$('cmp').checked?lines.map(s=>layout(s,false)):[];pvL=L;
   let top=12*B,bot=0,x0=0,x1=10*B;const used=new Set();hits=[];
   for(const l of L.concat(U))for(const o of l.it){used.add(o.g);const bb=bbox(o.g);if(bb){top=Math.max(top,bb[3]);bot=Math.min(bot,bb[1]);x0=Math.min(x0,o.x+bb[0]);x1=Math.max(x1,o.x+bb[2])}x1=Math.max(x1,o.x+o.a)}
   x0-=2*B;x1+=2*B;
-  const lab=16/Z,gh=top-bot+2*B,lh=gh+lab,W=x1-x0,H=lh*L.length+B;
+  const lab=16/Z,gh=top-bot+2*B,lh=gh+lab,W=x1-x0,H=lh*L.length+B;pvLh=lh;
+  const foc=document.activeElement===ta,sa=ta.selectionStart,sb=ta.selectionEnd,pa=pvPos(ta.value,sa),pb=pvPos(ta.value,sb);
   let s=`<defs>${defs('p',used)}${patt('p',1/Z)}</defs>`;
   L.forEach((l,k)=>{
-    const yb=top+B+k*lh;s+=`<g transform="translate(0 ${yb})">${gridRect('p',x0,-top-B,W,gh)}`;
+    const yb=top+B+k*lh,xs=l.xs,X=c=>xs[Math.min(c,xs.length-1)];s+=`<g transform="translate(0 ${yb})">${gridRect('p',x0,-top-B,W,gh)}`;
     if(ui.guides)s+=`<path class="axis" stroke-width="${1.4/Z}" d="M${x0} 0H${x1}"/>`;
     if(U[k])for(const o of U[k].it)s+=`<use href="#pg${o.g}" x="${o.x}" class="faint"/>`;
     for(const o of l.it)s+=`<use href="#pg${o.g}" x="${o.x}" class="ink"/>`;
@@ -9738,9 +10167,12 @@ function renderPreview(){
       s+=`<rect class="hit${sel?' sel':''}" data-h="${hits.length-1}" x="${o.x}" y="${-top-B}" width="${o.a}" height="${gh}"/>`;
       if(v)s+=`<text class="lbl" text-anchor="middle" x="${o.x+o.a/2}" y="${-bot+B+lab*.75}" font-size="${lab*.7}">${v>0?'+':''}${+(v/B).toFixed(1)}</text>`;
     }
+    if(sa!==sb&&k>=pa.li&&k<=pb.li){const c0=k===pa.li?pa.col:0,c1=k===pb.li?pb.col:xs.length-1;s+=`<rect class="selr" x="${X(c0)}" y="${-top-B}" width="${Math.max(X(c1)-X(c0),B/4)}" height="${gh}"/>`}
+    if(sa===sb&&foc&&k===pa.li)s+=`<rect class="caret" x="${X(pa.col)-1/Z}" y="${-top-B}" width="${2/Z}" height="${gh}"/>`;
     s+='</g>';
   });
-  $('prevBox').innerHTML=`<svg viewBox="${x0} 0 ${W} ${H}" width="${W*Z}" height="${H*Z}">${s}</svg>`;
+  box.innerHTML=`<svg viewBox="${x0} 0 ${W} ${H}" width="${W*Z}" height="${H*Z}">${s}</svg>`;
+  const c=box.querySelector('.caret'),w=$('kpvw');if(c&&w){const r=c.getBoundingClientRect(),q=w.getBoundingClientRect();ta.style.left=Math.max(0,r.left-q.left)+'px';ta.style.top=Math.max(0,r.top-q.top)+'px'}   // IME hiện gần con trỏ
 }
 
 // ===== Danh sách =====
@@ -9793,7 +10225,7 @@ const famName=()=>{const r=F.names.find(x=>x.nid===1&&x.pid===3)||F.names.find(x
 const outFile=()=>{const base=ui.file.replace(/\.ttf$/i,''),p=pfx();return p?`${p}-${base}.ttf`:`${base}.ttf`};
 function renderNames(){
   const p=pfx();$('pfx').disabled=!$('usePfx').checked;
-  $('names').textContent=(p?`Tên họ font: ${p}-${famName()} · `:`Giữ nguyên tên font (${famName()}) · `)+`Tên file: ${outFile().replace(/\.ttf$/i,'.'+(($('outFmt')||{}).value||'ttf'))}`+(K.size&&(F.t.GPOS||F.t.kern)?' · Bảng kerning cũ sẽ được thay bằng danh sách ở mục Kerning':'');
+  $('names').textContent='';
 }
 function buildName(rs){
   rs=[...rs].sort((a,b)=>a.pid-b.pid||a.eid-b.eid||a.lid-b.lid||a.nid-b.nid);
@@ -10127,7 +10559,25 @@ for(const ev of['keyup','click','select','input','blur'])$('txt').addEventListen
 $('txt').addEventListener('input',renderPreview);
 $('cmp').addEventListener('change',renderPreview);
 document.addEventListener('viethoa-zoom',()=>{if(F&&!$('s-kern').hidden){renderEditor();renderPreview()}});
-$('prevBox').addEventListener('click',e=>{const h=e.target.closest('[data-h]');if(h){[ui.l,ui.r]=hits[+h.dataset.h];ui.frozen=null;all()}});
+// Khung xem thử vừa là ô gõ (textarea ẩn nhận phím/IME) vừa là nơi bấm chọn cặp
+function placeCaret(e){
+  const svg=$('prevBox').querySelector('svg'),ta=$('txt');if(!svg||!pvL.length)return;
+  const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
+  const k=Math.max(0,Math.min(pvL.length-1,Math.floor(p.y/pvLh))),xs=pvL[k].xs;let c=0;
+  for(let i=1;i<xs.length;i++)if(Math.abs(xs[i]-p.x)<Math.abs(xs[c]-p.x))c=i;
+  const v=ta.value.normalize('NFC');if(v!==ta.value)ta.value=v;
+  const lines=v.split('\n');let idx=0;for(let i=0;i<k;i++)idx+=lines[i].length+1;idx+=[...lines[k]].slice(0,c).join('').length;
+  ta.setSelectionRange(idx,idx);tCaret=[idx,idx];
+}
+$('prevBox').addEventListener('mousedown',e=>{if(e.target.closest('svg'))e.preventDefault()});
+$('prevBox').addEventListener('click',e=>{
+  $('txt').focus({preventScroll:true});placeCaret(e);
+  const h=e.target.closest('[data-h]');
+  if(h){[ui.l,ui.r]=hits[+h.dataset.h];ui.frozen=null;all()}else renderPreview();
+});
+let pvRaf=0;const pvSched=()=>{if(pvRaf||!F)return;pvRaf=requestAnimationFrame(()=>{pvRaf=0;if(!$('s-kern').hidden)renderPreview()})};
+for(const ev of['focus','blur'])$('txt').addEventListener(ev,pvSched);
+document.addEventListener('selectionchange',()=>{if(document.activeElement===$('txt'))pvSched()});
 $('list').addEventListener('click',e=>{
   const s=e.target.closest('[data-sel]'),d=e.target.closest('[data-del]');
   if(s){const g=groups[+s.dataset.sel];ui.l=g.l[0];ui.r=g.r[0];ui.frozen=null;all()}
@@ -10391,7 +10841,7 @@ const snapPts = c => c.pts.map(p => [snapV(p[0]), snapV(p[1])]);
 const snapKey = c => snapPts(c).map(p => p.join(',')).sort().join(' ');
 
 const TONES = [
-  { id: 'none',  label: 'Không dấu', mark: '' },
+  { id: 'none',  label: 'Ngang', mark: '' },
   { id: 'grave', label: 'Huyền',     mark: '\u0300' },
   { id: 'hook',  label: 'Hỏi',       mark: '\u0309' },
   { id: 'tilde', label: 'Ngã',       mark: '\u0303' },
@@ -10801,9 +11251,10 @@ function relinkAll() {
     if (k && !partnerOf(fam)) Object.assign(comboEntry(ch), values.get(k + (caseLink ? '' : isUpper(ch))) || {}, { letters: true, case: caseLink });
   }
 }
-function relinkButton(label, run) {
+function relinkButton(label, run, short) {
   const b = document.createElement('button');
-  b.type = 'button'; b.className = 'ib'; b.innerHTML = LINK_ICON + '<span>' + label + '</span>';
+  b.type = 'button'; b.className = 'ib'; b.title = label; b.setAttribute('aria-label', label);
+  b.innerHTML = LINK_ICON + '<span>' + (short || label) + '</span>';
   b.addEventListener('click', () => { run(); mirror(famChar()); renderAll(); markChanged(); });
   return b;
 }
@@ -10880,11 +11331,17 @@ function gridPaths(fam) {
   return `<path class="grid" d="${d}"/><path class="axis" d="M${x0} 0H${x1}"/>`;
 }
 
+/** Chữ đã có sẵn trong font (ơ ư Ơ Ư…) thì râu dính liền thân: tô chung với thân chữ, không tách riêng
+ *  (tách riêng làm cả thân bị tô đặc và che mất lỗ trong chữ). */
+const paintCls = (ch, cls) => {
+  const m = analyse(ch).mark;
+  return m && m.role === 'horn' ? cls.map(k => k === 'mark' ? 'base' : k) : cls;
+};
 function glyphSvg(ch, fam) {
-  const a = analyse(ch), { contours, cls } = compose(ch, fam);
+  const a = analyse(ch), r0 = compose(ch, fam), contours = r0.contours, cls = paintCls(ch, r0.cls);
   const groups = { base: '', mark: '', tone: '', dot: '', unknown: '' };
   contours.forEach((c, i) => { groups[cls[i]] += contourPath(c); });
-  const original = a.sets.flatMap(s => s.pieces).map(contourPath).join('');
+  const original = a.sets.filter(s => s.role !== 'horn').flatMap(s => s.pieces).map(contourPath).join('');
   const ghost = ui.ghost && original ? `<path class="ghost" d="${original}"/>` : '';
   // Trục Y của font hướng lên nên lật lại khi vẽ SVG
   const paths = Object.entries(groups).filter(([, d]) => d)
@@ -10894,6 +11351,11 @@ function glyphSvg(ch, fam) {
 }
 
 function renderChips() {
+  const cur = $('familyChips').querySelectorAll('[data-fam]');
+  if (cur.length === FAMILIES.length) {   // giữ nguyên nút để khối xanh trượt được
+    cur.forEach(b => b.setAttribute('aria-pressed', b.dataset.fam === ui.family));
+    return;
+  }
   $('familyChips').innerHTML = FAMILIES.map(f => {
     const label = f.toUpperCase() + ' ' + f;
     return `<button class="chip" type="button" data-fam="${f}" aria-pressed="${f === ui.family}">${label}</button>`;
@@ -10902,7 +11364,7 @@ function renderChips() {
 }
 
 /** Khung chồng chữ: xếp mọi chữ cùng họ (không dấu + 5 dấu thanh) lên một khung để soi mũ/trăng/râu/dấu thanh có lệch không. */
-const stk = { mode: 'base', up: false, per: false, line: false, hide: new Set(), lastUp: false, ref: '', min: false, gap: 0, scanOn: false, scanTimer: 0 };
+const stk = { mode: 'base', up: false, per: false, line: false, hide: new Set(), lastUp: false, refTone: 'none', text: '', auto: true, lastFam: '', min: false, gap: 0, scanOn: false, scanTimer: 0 };
 const STK_TARGET = { base: ['base'], mark: ['mark'], tone: ['tone', 'dot'], all: ['base', 'mark', 'tone', 'dot', 'unknown'] };
 const stkFmt = n => (n > 0 ? '+' : '') + n;
 function stkItems(fam) {
@@ -10944,69 +11406,94 @@ function stkScan() {
   stk.scanOn = true;
 }
 function stkSchedScan() { if (!stk.scanOn) return; clearTimeout(stk.scanTimer); stk.scanTimer = setTimeout(() => { try { stkScan(); } catch (e) { console.warn('stkScan', e); } }, 450); }
+const stkFam = c => [...c.normalize('NFD')].filter(x => !'\u0300\u0309\u0303\u0301\u0323'.includes(x)).join('').normalize('NFC');
+/** Gõ chữ → mỗi chữ một cụm (cả họ chữ chồng lên nhau), các cụm xếp cạnh nhau. Một thanh Giãn cách dùng chung cho mọi cụm. */
 function renderStack() {
   try {
     const svg = $('stackSvg'); if (!svg) return;
-    if (ui.upper !== stk.lastUp) { stk.lastUp = ui.upper; stk.up = ui.upper; }
+    const cur = famChar(), inp = $('stkText'), note = $('stackNote');
+    $('stkPh').hidden = !!stk.text;
+    if (stk.lastFam !== ui.family || stk.lastUp !== ui.upper) { stk.lastFam = ui.family; stk.lastUp = ui.upper; if (stk.auto) stk.text = cur; }
+    if (inp.value !== stk.text && document.activeElement !== inp) inp.value = stk.text;
+    const T = stk.text, isUp = T !== T.toLowerCase() && T === T.toUpperCase(), isLo = T === T.toLowerCase();
     document.querySelectorAll('#stkMode [data-stk-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.stkMode === stk.mode));
-    document.querySelectorAll('#stkCase [data-stk-case]').forEach(b => b.setAttribute('aria-pressed', (b.dataset.stkCase === '1') === stk.up));
+    document.querySelectorAll('#stkCase [data-stk-case]').forEach(b => b.setAttribute('aria-pressed', b.dataset.stkCase === '1' ? isUp : (isLo && !isUp)));
     $('stackPanel').classList.toggle('min', stk.min);
     $('stkMin').textContent = stk.min ? 'Mở rộng' : 'Thu gọn'; $('stkMin').setAttribute('aria-expanded', !stk.min);
     svg.classList.toggle('line', stk.line);
-    const fam = stk.up ? ui.family.toUpperCase() : ui.family, note = $('stackNote');
-    note.classList.remove('warn');
-    const items = stkItems(fam);
-    if (!items.length) { svg.innerHTML = ''; $('stackChips').innerHTML = ''; $('stkRef').innerHTML = ''; note.textContent = 'Chưa có font hoặc họ chữ này chưa có glyph.'; stkSchedScan(); return; }
-    if (!items.some(it => it.ch === stk.ref)) stk.ref = items[0].ch;
-    const refHtml = items.map(it => `<option value="${it.ch}"${it.ch === stk.ref ? ' selected' : ''}>${it.ch}</option>`).join('');
+    const refHtml = TONES.map(t => `<option value="${t.id}"${t.id === stk.refTone ? ' selected' : ''}>${t.label}</option>`).join('');
     if ($('stkRef')._h !== refHtml) { $('stkRef').innerHTML = refHtml; $('stkRef')._h = refHtml; }
-    const ref = items.find(it => it.ch === stk.ref), shown = items.filter(it => !stk.hide.has(it.ch)), target = STK_TARGET[stk.mode];
     const col = it => `hsl(${it.idx * 60 + 10} 72% 46%)`;
-    let bg = '', on = '';
-    const bx = familyBox(fam).split(' ').map(Number), stepX = stk.gap / 100 * bx[2] * 1.1;
-    shown.forEach((it, j) => {
-      let bgl = '', onl = '';
-      const g = {}, sel = it.t.id === ui.tone && stk.up === ui.upper;
-      it.contours.forEach((c, k) => { g[it.cls[k]] = (g[it.cls[k]] || '') + contourPath(c); });
-      for (const [cl, d] of Object.entries(g)) {
-        if (!target.includes(cl)) bgl += `<path class="stk-bg" d="${d}"/>`;
-        else onl += `<path class="stk-on stk-${cl}${sel ? ' sel' : ''}" data-st="${it.t.id}"${stk.per ? ` style="fill:${col(it)};stroke:${col(it)}"` : ''} d="${d}"><title>${it.ch}</title></path>`;
-      }
-      const dx = j * stepX;
-      if (stepX > 0) { const gp = gridPaths(fam); if (gp) bg += `<g transform="translate(${dx} 0)">${gp}</g>`; }
-      bg += `<g transform="translate(${dx} 0)">${bgl}</g>`; on += `<g transform="translate(${dx} 0)">${onl}</g>`;
+    $('stackChips').innerHTML = TONES.map((t, i) => `<button type="button" class="chip" data-stk-tone="${t.id}" aria-pressed="${!stk.hide.has(t.id)}" title="Bấm để ẩn / hiện dấu ${t.label} ở mọi chữ">${stk.per ? `<span class="sw" style="background:${col({ idx: i })}"></span>` : ''}${t.label}</button>`).join('');
+    const groups = [...T.normalize('NFC')].slice(0, 24).map(c => {
+      const fam = stkFam(c); let items = [];
+      if (!/\s/.test(c)) { try { items = stkItems(fam); } catch (e) { } }
+      return { c, fam, items };
     });
-    svg.setAttribute('viewBox', `${bx[0]} ${bx[1]} ${bx[2] + Math.max(0, shown.length - 1) * stepX} ${bx[3]}`);
-    $('stkGapVal').textContent = stk.gap;
-    svg.innerHTML = `<g transform="scale(1,-1)">${stepX > 0 ? '' : gridPaths(fam)}${bg}${on}</g>`;
-    $('stackChips').innerHTML = items.map(it => `<button type="button" class="chip" data-stk-ch="${it.ch}" aria-pressed="${!stk.hide.has(it.ch)}" title="Bấm để ẩn / hiện ${it.ch}">${stk.per ? `<span class="sw" style="background:${col(it)}"></span>` : ''}${it.ch}</button>`).join('');
-    const cl = stk.mode === 'base' ? 'base' : stk.mode === 'mark' ? 'mark' : '';
-    if (!cl) {
-      note.textContent = stk.mode === 'tone' ? 'Dấu thanh mỗi dấu một kiểu nên không đo lệch; bấm chip để ẩn bớt chữ rồi so từng cặp.' : 'Mỗi phần một màu: xanh dương = thân chữ, cam = mũ/trăng/râu, xanh lá = dấu thanh, tím = dấu nặng.';
-      stkSchedScan(); return;
+    const real = groups.filter(g => g.items.length);
+    if (!real.length) { svg.innerHTML = ''; note.textContent = T.trim() ? 'Font chưa có glyph cho các chữ đã gõ.' : 'Gõ chữ vào ô trên, ví dụ: yen'; stkSchedScan(); return; }
+    real.forEach(g => { g.bx = familyBox(g.fam).split(' ').map(Number); });
+    const target = STK_TARGET[stk.mode], maxW = Math.max(...real.map(g => g.bx[2])), stepX = stk.gap / 100 * maxW * 1.1;
+    let cx = 0, y0 = 1e9, y1 = -1e9, bg = '', on = ''; const xs = [];
+    for (const g of groups) {
+      xs.push(cx);
+      if (!g.items.length) { if (/\s/.test(g.c)) cx += maxW * .6; continue; }
+      g.shown = g.items.filter(it => !stk.hide.has(it.t.id));
+      let gb = stepX > 0 ? '' : gridPaths(g.fam), go = '';
+      g.shown.forEach((it, j) => {
+        let bgl = '', onl = ''; const p = {}, sel = g.fam === cur && it.t.id === ui.tone;
+        const pc = paintCls(it.ch, it.cls); it.contours.forEach((c, k) => { p[pc[k]] = (p[pc[k]] || '') + contourPath(c); });
+        for (const [cl, d] of Object.entries(p)) {
+          if (!target.includes(cl)) bgl += `<path class="stk-bg" d="${d}"/>`;
+          else onl += `<path class="stk-on stk-${cl}${sel ? ' sel' : ''}" data-st="${it.t.id}" data-sf="${g.fam}"${stk.per ? ` style="fill:${col(it)};stroke:${col(it)}"` : ''} d="${d}"><title>${it.ch}</title></path>`;
+        }
+        const dx = j * stepX;
+        if (stepX > 0) gb += `<g transform="translate(${dx} 0)">${gridPaths(g.fam)}</g>`;
+        gb += `<g transform="translate(${dx} 0)">${bgl}</g>`; go += `<g transform="translate(${dx} 0)">${onl}</g>`;
+      });
+      const t = `<g transform="translate(${cx - g.bx[0]} 0)">`;
+      bg += t + gb + '</g>'; on += t + go + '</g>';
+      cx += g.bx[2] + Math.max(0, g.shown.length - 1) * stepX; y0 = Math.min(y0, g.bx[1]); y1 = Math.max(y1, g.bx[1] + g.bx[3]);
     }
-    const offs = stkOffsets(shown, ref, cl), what = cl === 'mark' ? 'Mũ / trăng / râu' : 'Thân chữ';
-    if (offs === null) note.textContent = cl === 'mark' ? `${ref.ch} không có dấu mũ / trăng / râu để làm chuẩn.` : '';
-    else if (offs.length) { note.classList.add('warn'); note.textContent = `${what} lệch so với ${ref.ch} (ô điểm ảnh): ${offs.map(o => `${o.it.ch} (x ${stkFmt(o.dx)}, y ${stkFmt(o.dy)})`).join(' · ')}`; }
-    else note.textContent = `${what} khớp hết với ${ref.ch}`;
+    xs.push(cx); stk.xs = xs;
+    const n = groups.length, cp = i => Math.min(n, [...inp.value.slice(0, i).normalize('NFC')].length), ca = cp(inp.selectionStart), cb = cp(inp.selectionEnd);
+    let ov = '';
+    if (ca !== cb) ov = `<rect class="stk-sel" x="${xs[ca]}" y="${y0}" width="${xs[cb] - xs[ca]}" height="${y1 - y0}"/>`;
+    else if (document.activeElement === inp) ov = `<line class="stk-caret" x1="${xs[ca]}" x2="${xs[ca]}" y1="${y0}" y2="${y1}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+    svg.setAttribute('viewBox', `0 ${y0} ${cx} ${y1 - y0}`);
+    $('stkGapVal').textContent = stk.gap;
+    svg.innerHTML = `<g transform="scale(1,-1)">${bg}${on}</g>${ov}`;
+    const cr = svg.querySelector('.stk-caret'), w = $('stkw');
+    if (cr && w) { const r = cr.getBoundingClientRect(), q = w.getBoundingClientRect(); inp.style.left = Math.max(0, r.left - q.left) + 'px'; inp.style.top = Math.max(0, r.top - q.top) + 'px'; }
+    const cl = stk.mode === 'base' ? 'base' : stk.mode === 'mark' ? 'mark' : '';
+    note.classList.remove('warn');
+    if (!cl) { note.textContent = stk.mode === 'tone' ? 'Dấu thanh mỗi dấu một kiểu nên không đo lệch; bấm chip để ẩn bớt dấu rồi so từng cặp.' : 'Mỗi phần một màu: xanh dương = thân chữ, cam = mũ/trăng/râu, xanh lá = dấu thanh, tím = dấu nặng.'; stkSchedScan(); return; }
+    const what = cl === 'mark' ? 'Mũ / trăng / râu' : 'Thân chữ', msgs = []; let noRef = 0;
+    for (const g of real) {
+      const ref = g.items.find(it => it.t.id === stk.refTone) || g.items[0], offs = stkOffsets(g.shown, ref, cl);
+      if (offs === null) noRef++; else offs.forEach(o => msgs.push(`${o.it.ch} (x ${stkFmt(o.dx)}, y ${stkFmt(o.dy)})`));
+    }
+    if (msgs.length) { note.classList.add('warn'); note.textContent = `${what} lệch so với chữ chuẩn (ô điểm ảnh): ${msgs.join(' · ')}`; }
+    else if (noRef === real.length) note.textContent = 'Các chữ đang gõ không có mũ / trăng / râu để làm chuẩn.';
+    else note.textContent = `${what} khớp hết với chữ chuẩn`;
     stkSchedScan();
   } catch (e) { console.warn('renderStack', e); }
 }
 
 function renderCards() {
   const lower = ui.family;
-  $('cards').innerHTML = [false, true].map(up => {
+  $('cards').innerHTML = `<div class="famhead">Họ chữ ${lower}</div>` + [false, true].map(up => {
     const fam = up ? lower.toUpperCase() : lower;
     if (gidOf(fam) === undefined) return '';
-    return `<div class="caserow"><h3>${up ? 'Chữ HOA' : 'Chữ thường'}</h3><div class="cards">` + TONES.map(t => {
+    return `<div class="caserow${up === ui.upper ? ' cur' : ''}"><h3>${up ? 'Chữ HOA' : 'Chữ thường'}</h3><div class="cards">` + TONES.map(t => {
       const ch = glyphChar(fam, t);
       if (!readable(ch)) return '';
       const bad = broken(ch);
       return `<div class="card${bad ? ' bad' : ''}" tabindex="0" role="button" data-tone="${t.id}" data-up="${up ? 1 : 0}" aria-pressed="${t.id === ui.tone && up === ui.upper}">
         ${glyphSvg(ch, fam)}<div class="name">${t.label} · ${ch}${offLink(ch) ? ' <b class="off">lệch liên kết</b>' : ''}</div>
-        ${bad ? `<button type="button" class="fix" data-fix="${ch}">Dựng lại ${ch}</button>` : ''}</div>`;
+        ${bad ? `<button type="button" class="fix" data-fix="${ch}" title="Dựng lại ${ch}">Dựng lại</button>` : ''}</div>`;
     }).join('') + '</div></div>';
-  }).join('');
+  }).join('') + `<button type="button" id="cardsFold" class="ib" aria-expanded="${!$('cards').classList.contains('hid')}" title="Ẩn lên" aria-label="Ẩn lên"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>`;
   const list = allChars().filter(broken);
   $('fixAll').hidden = !list.length;
   $('fixAll').textContent = `Dựng lại ${list.length} chữ dính dấu: ${list.join(' ')}`;
@@ -11014,12 +11501,26 @@ function renderCards() {
   renderStack();
 }
 
-function control(label, min, max, target, key, onSet) {
+// Biên X/Y (ô) khi kéo dấu, bấm phím mũi tên và thanh trượt; ô số vẫn nhập vượt được
+const MP_LIM = 50;
+const MPI = p => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const MP_X = MPI('<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"/>');
+const MP_Y = MPI('<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>');
+const MP_INFO = MPI('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>');
+const MP_STACK = MPI('<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/>');
+const MP_WARN = MPI('<path d="M12 4 3 19h18z"/><path d="M12 10v4M12 17h.01"/>');
+const MP_CASE = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M1.8 16.5 5.6 5.5l3.8 11M3.2 12.6h4.8"/><circle cx="16.6" cy="13.7" r="2.8"/><path d="M19.4 11v5.5"/><path d="M3.5 21h17M6.2 18.8 3.5 21l2.7 2.2M17.8 18.8l2.7 2.2-2.7 2.2"/></svg>';
+const MP_PEERS = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.8" r="2.6"/><circle cx="18" cy="18.2" r="2.6"/><path d="M8.4 10.8 15.6 7M8.4 13.2l7.2 3.8"/></svg>';
+
+/** Một trục X hoặc Y: biểu tượng trục + thanh trượt + ô số. */
+function axisRow(key, target, onSet) {
   const row = document.createElement('div');
-  row.className = 'row';
-  row.innerHTML = `<span>${label}</span>
-    <input type="range" min="${min}" max="${max}" step="0.5" value="${target[key]}">
-    <input type="number" step="0.5" value="${target[key]}">`;
+  row.className = 'mp-ax';
+  const name = key === 'x' ? 'Ngang (X): dương là sang phải' : 'Dọc (Y): dương là lên trên';
+  const lim = Math.max(MP_LIM, Math.ceil(Math.abs(Number(target[key]) || 0)));
+  row.innerHTML = `<span class="mp-ai" tabindex="0" role="img" aria-label="${name}" data-qtip="${name}">${key === 'x' ? MP_X : MP_Y}</span>
+    <input type="range" min="${-lim}" max="${lim}" step="0.5" value="${target[key]}" aria-label="${name}">
+    <input type="number" step="0.5" value="${target[key]}" aria-label="${name}">`;
   const [range, number] = row.querySelectorAll('input');
   const update = value => {
     target[key] = half(value);
@@ -11034,14 +11535,6 @@ function control(label, min, max, target, key, onSet) {
   return row;
 }
 
-function section(title, ...children) {
-  const el = document.createElement('section');
-  const h = document.createElement('h2');
-  h.textContent = title;
-  el.append(h, ...children);
-  return el;
-}
-
 const para = (html, cls = '') => {
   const p = document.createElement('p');
   p.className = ('note ' + cls).trim();
@@ -11049,25 +11542,44 @@ const para = (html, cls = '') => {
   return p;
 };
 
-/** Mục "Bộ dấu & liên kết": dấu nào đang được nhận diện trong glyph này và nó dùng chung với glyph nào. */
-function linkSection(ch, fam, a) {
-  const items = [];
-  const line = (set, extra) => {
-    const role = ROLES[set.role], mates = sharedBy(fam, set.role).filter(c => c !== ch);
-    items.push(`<span class="sw k-${role.kind}"></span><b>${role.label}</b> — bộ ${set.pieces.length} mảnh${extra || ''}`
-      + (mates.length ? `<br><small>dùng chung số liệu với: ${mates.join(' ')}</small>` : ''));
-  };
-  if (a.mark) line(a.mark);
-  const pfx = partnerOf(fam), lk = a.mark && pfx && adjOf(fam).linkBase ? `, nối với ${pfx}` : '';
-  if (a.tone) line(a.tone, (a.mark && adjOf(fam).mark.cluster ? ', đi theo ' + ROLES[a.mark.role].label.toLowerCase() : '') + lk);
-  if (a.dot) { const dl = dotRef(ch, fam).linked; line(a.dot, dl ? ', nối với ' + dl : ''); }
-  const box = document.createElement('div');
-  box.innerHTML = items.length ? items.map(i => `<div class="link">${i}</div>`).join('')
-    : '<div class="link"><small>Glyph này không có dấu.</small></div>';
-  const kids = [box];
-  if (a.unknown.length) kids.push(para(`Có ${a.unknown.length} cụm mảnh chưa nhận ra (giữ nguyên, không bị dời): ` +
-    a.unknown.map(u => `${u.pieces.length} mảnh`).join(', '), 'warn'));
-  return section('Bộ dấu & liên kết', ...kids);
+/** Nút bật/tắt dạng icon + nhãn ngắn; mô tả đầy đủ nằm trong tooltip. */
+function mpToggle(icon, text, tip, on, onChange) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'ib mp-tg';
+  b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  b.setAttribute('aria-label', tip.split('\n')[0]);
+  b.dataset.qtip = tip;
+  b.innerHTML = icon + (text ? '<span>' + text + '</span>' : '');
+  b.addEventListener('click', () => onChange(b.getAttribute('aria-pressed') !== 'true'));
+  return b;
+}
+
+/** Thẻ chỉnh một loại dấu: tiêu đề + nút bật/tắt bên phải + X/Y cạnh nhau. */
+function mpCard(kind, title, sub, toggles, ...axes) {
+  const c = document.createElement('div');
+  c.className = 'mp-card';
+  const hd = document.createElement('div');
+  hd.className = 'mp-hd';
+  hd.innerHTML = `<span class="sw k-${kind}"></span><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}<span class="mp-sp"></span>`;
+  hd.append(...toggles);
+  const xy = document.createElement('div');
+  xy.className = 'mp-xy';
+  xy.append(...axes);
+  c.append(hd, xy);
+  return c;
+}
+
+/** Chip bộ dấu đang nhận ra; chi tiết (dùng chung với chữ nào, nối với đâu) nằm trong tooltip. */
+function mpChip(set, fam, ch, notes) {
+  const role = ROLES[set.role], mates = sharedBy(fam, set.role).filter(c => c !== ch);
+  const lines = [];
+  notes.forEach(n => lines.push(n.charAt(0).toUpperCase() + n.slice(1)));
+  if (mates.length) lines.push('Dùng chung số liệu với: ' + mates.join(' '));
+  const el = document.createElement('span');
+  el.className = 'mp-chip' + (lines.length ? ' has-tip' : '');
+  if (lines.length) { el.tabIndex = 0; el.dataset.qtip = `${role.label} — bộ ${set.pieces.length} mảnh\n` + lines.join('\n'); }
+  el.innerHTML = `<span class="sw k-${role.kind}"></span><b>${role.label}</b><small>${set.pieces.length} mảnh</small>`;
+  return el;
 }
 
 function renderPanel() {
@@ -11079,84 +11591,96 @@ function renderPanel() {
   const panel = $('panel');
   panel.replaceChildren();
   if (gidOf(ch) === undefined) { panel.append(para('Font không có glyph ' + ch)); return; }
+  panel.title = '';
 
-  panel.append(linkSection(ch, fam, a));
-  panel.append(para(!PIXEL ? 'Đơn vị chỉnh là <b>bước</b> = ' + Math.round(BLOCK) + ' đơn vị font (1% UPM): kéo trực tiếp dấu trên thẻ hoặc nhập số.' : 'Đơn vị chỉnh là <b>ô điểm ảnh</b> (1 ô ≈ 29 đơn vị font): kéo trực tiếp dấu trên thẻ hoặc nhập số, dấu luôn nhảy đúng từng ô của lưới.'));
+  // ---- Hàng đầu: bộ dấu nhận ra · ⓘ · đặt lại / trả liên kết ----
+  const top = document.createElement('div');
+  top.className = 'mp-top';
+  const pfx = partnerOf(fam);
+  if (a.mark) top.append(mpChip(a.mark, fam, ch, []));
+  if (a.tone) {
+    const notes = [];
+    if (a.mark && A.mark.cluster) notes.push('đi theo ' + ROLES[a.mark.role].label.toLowerCase());
+    if (a.mark && pfx && A.linkBase) notes.push('nối với ' + pfx);
+    top.append(mpChip(a.tone, fam, ch, notes));
+  }
+  if (a.dot) { const dl = dotRef(ch, fam).linked; top.append(mpChip(a.dot, fam, ch, dl ? ['nối với ' + dl] : [])); }
+  if (!a.mark && !a.tone && !a.dot) top.insertAdjacentHTML('beforeend', '<span class="mp-chip mute">Glyph này không có dấu</span>');
+  if (a.unknown.length) {
+    const w = document.createElement('span');
+    w.className = 'mp-chip warn has-tip'; w.tabIndex = 0;
+    w.dataset.qtip = `${a.unknown.length} cụm mảnh chưa nhận ra (giữ nguyên): ` + a.unknown.map(u => `${u.pieces.length} mảnh`).join(', ');
+    w.innerHTML = MP_WARN + `<span>${a.unknown.length} cụm lạ</span>`;
+    top.append(w);
+  }
+  const info = document.createElement('button');
+  info.type = 'button'; info.className = 'ib qi';
+  info.setAttribute('aria-label', 'Cách chỉnh dấu');
+  info.dataset.qtip = (!PIXEL ? `Đơn vị chỉnh: 1 bước = ${Math.round(BLOCK)} đơn vị font (1% UPM).` : 'Đơn vị chỉnh: 1 ô điểm ảnh ≈ 29 đơn vị font.')
+    + '\nKéo trực tiếp dấu trên thẻ, hoặc nhập số / kéo thanh trượt.'
+    + '\nPhím mũi tên trên thẻ: nhích dấu thanh · Alt: nhích mũ-trăng-râu · Shift: 5 bước.'
+    + `\nThanh trượt ±${MP_LIM}; ô số nhập vượt được.`
+    + '\nRê chuột vào từng chip để xem dấu dùng chung với chữ nào.';
+  info.innerHTML = MP_INFO;
+  top.append(info);
+
+  const actions = document.createElement('div');
+  actions.className = 'actions mp-acts';
+  const RESET_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3L3.5 8.3M3.5 4v4.3h4.3"/></svg>';
+  const act = (text, fn, short) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ib'; b.title = text; b.setAttribute('aria-label', text); b.innerHTML = RESET_ICON + '<span>' + short + '</span>'; b.addEventListener('click', fn); return b; };
+  const done = () => { mirror(famChar()); renderAll(); markChanged(); };
+  const lowF = ui.family, upF = ui.family.toUpperCase();
+  const mine = relinkButton('Trả ' + ch + ' về liên kết', () => relink(ch), ch);
+  mine.disabled = !offLink(ch);
+  const every = relinkButton('Trả tất cả về liên kết', async () => { if (await ask('Đưa mọi chữ đang lệch về liên kết? Chỉnh riêng của từng chữ sẽ mất.')) relinkAll(); }, 'tất cả');
+  every.disabled = !allChars().some(offLink);
+  const sep = () => { const i = document.createElement('i'); i.className = 'mp-vs'; i.setAttribute('aria-hidden', 'true'); return i; };
+  actions.append(
+    act('Đặt lại chữ ' + ch, () => { resetGlyph(ch, fam); done(); }, ch),
+    act(`Đặt lại họ ${lowF} (thường)`, () => { resetFamily(lowF); done(); }, lowF),
+    act(`Đặt lại họ ${upF} (HOA)`, () => { resetFamily(upF); done(); }, upF),
+    sep(), mine, every);
+  top.append(actions);
+  panel.append(top);
+
+  // ---- Các thẻ chỉnh X/Y ----
+  const cards = document.createElement('div');
+  cards.className = 'mp-cards';
+  const redo = () => { mirror(famChar()); renderCards(); renderPanel(); markChanged(); };
 
   if (a.mark) {
-    const check = document.createElement('label');
-    check.className = 'check';
-    check.innerHTML = `<input type="checkbox" ${A.mark.cluster ? 'checked' : ''}>Dấu thanh đi theo cụm`;
-    check.querySelector('input').addEventListener('change', e => { A.mark.cluster = e.target.checked; mirror(famChar()); renderCards(); renderPanel(); markChanged(); });
-    const kids = [control('X', -12, 12, A.mark, 'x'), control('Y', -12, 12, A.mark, 'y'), check];
-    const pf = partnerOf(fam);
-    if (pf) {
-      const base = document.createElement('label');
-      base.className = 'check';
-      base.innerHTML = `<input type="checkbox" ${A.linkBase ? 'checked' : ''}>Dấu thanh & dấu nặng đặt đúng chỗ như ${pf} (${glyphChar(fam, TONES[4])} ↔ ${glyphChar(pf, TONES[4])}, ${glyphChar(fam, TONES[5])} ↔ ${glyphChar(pf, TONES[5])}…)`;
-      base.querySelector('input').addEventListener('change', e => { A.linkBase = e.target.checked; mirror(famChar()); renderCards(); renderPanel(); markChanged(); });
-      kids.push(base);
-    } else if (dotPartner(fam)) {
-      const dp = dotPartner(fam), dl = document.createElement('label');
-      dl.className = 'check';
-      dl.innerHTML = `<input type="checkbox" ${A.dotLink !== false ? 'checked' : ''}>Dấu nặng đặt đúng chỗ như ${dp} (${glyphChar(fam, TONES[5])} ↔ ${glyphChar(dp, TONES[5])})`;
-      dl.querySelector('input').addEventListener('change', e => { A.dotLink = e.target.checked; mirror(famChar()); renderCards(); renderPanel(); markChanged(); });
-      kids.push(dl);
-    }
-    panel.append(section(`Bộ ${ROLES[a.mark.role].label.toLowerCase()} (cả cụm)`, ...kids));
+    A.mark.cluster = true; A.linkBase = true; A.dotLink = true;   // Theo cụm / Như o,u,… luôn bật, không còn nút
+    const tgs = [];
+    cards.append(mpCard('mark', ROLES[a.mark.role].label, 'cả cụm', tgs, axisRow('x', A.mark), axisRow('y', A.mark)));
   }
   if (a.tone) {
     const ref = toneRef(ch, fam);
     if (ref.combo) {
       // Dấu kép: số liệu riêng của glyph, nối hoặc tách với các glyph cùng bộ
-      const e = ref.obj, peers = () => comboPeers(ch);
-      const toggle = (text, prop) => {
-        const l = document.createElement('label');
-        l.className = 'check';
-        l.innerHTML = `<input type="checkbox" ${e[prop] ? 'checked' : ''}>${text}`;
-        l.querySelector('input').addEventListener('change', ev => {
-          e[prop] = ev.target.checked;
-          if (e[prop]) { setCombo(ch, 'x', e.x); setCombo(ch, 'y', e.y); }   // bật nối: đồng bộ giá trị hiện tại sang các glyph nối
-          mirror(famChar()); renderCards(); renderPanel(); markChanged();
-        });
-        return l;
+      const e = ref.obj, list = comboPeers(ch);
+      const flip = (prop, on) => {
+        e[prop] = on;
+        if (on) { setCombo(ch, 'x', e.x); setCombo(ch, 'y', e.y); }   // bật nối: đồng bộ giá trị hiện tại sang các glyph nối
+        redo();
       };
+      const tgs = [
+        mpToggle(MP_PEERS, '', 'Cùng bộ: nối với chữ khác cùng bộ (vd ế ↔ ố ↔ ấ)' + (list.length ? '\nĐang nối với: ' + list.join(' ') : ''), !!e.letters, on => flip('letters', on)),
+        mpToggle(MP_CASE, '', 'HOA↔thường: nối chữ HOA với chữ thường (vd Ẳ ↔ ẳ)', !!e.case, on => flip('case', on)),
+      ];
       const kinds = `${ROLES[a.mark.role].label.toLowerCase()} + ${ROLES[a.tone.role].label.toLowerCase()}`;
-      const list = peers();
-      panel.append(section(`Dấu thanh của dấu kép (${kinds}): ${ch}`,
-        control('X', -12, 12, e, 'x', (k, v) => setCombo(ch, k, v)),
-        control('Y', -12, 12, e, 'y', (k, v) => setCombo(ch, k, v)),
-        toggle('Nối với chữ khác cùng bộ (vd ế ↔ ố ↔ ấ)', 'letters'),
-        toggle('Nối chữ HOA / thường (vd Ẳ ↔ ẳ)', 'case'),
-        ...(list.length ? [para('Đang nối với: ' + list.join(' '))] : [])));
+      cards.append(mpCard('tone', 'Dấu thanh kép', `${kinds} · ${ch}`, tgs,
+        axisRow('x', e, (k, v) => setCombo(ch, k, v)), axisRow('y', e, (k, v) => setCombo(ch, k, v))));
     } else {
-      const lk = ref.linked ? ` (nối với ${glyphChar(ref.linked, tone)})` : '';
-      panel.append(section(`Dấu thanh: ${ROLES[a.tone.role].label}${lk}`,
-        control('X', -12, 12, ref.obj, 'x'),
-        control('Y', -12, 12, ref.obj, 'y')));
+      cards.append(mpCard('tone', 'Dấu thanh · ' + ROLES[a.tone.role].label, ref.linked ? 'nối với ' + glyphChar(ref.linked, tone) : '', [],
+        axisRow('x', ref.obj), axisRow('y', ref.obj)));
     }
   }
   if (a.dot) {
     const ref = dotRef(ch, fam);
-    panel.append(section('Dấu nặng' + (ref.linked ? ` (nối với ${glyphChar(ref.linked, tone)})` : ''),
-      control('X', -12, 12, ref.obj, 'x'),
-      control('Y', -12, 12, ref.obj, 'y')));
+    cards.append(mpCard('dot', 'Dấu nặng', ref.linked ? 'nối với ' + glyphChar(ref.linked, tone) : '', [],
+      axisRow('x', ref.obj), axisRow('y', ref.obj)));
   }
-  const actions = document.createElement('div');
-  actions.className = 'actions';
-  const act = (text, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.addEventListener('click', fn); return b; };
-  const done = () => { mirror(famChar()); renderAll(); markChanged(); };
-  const lowF = ui.family, upF = ui.family.toUpperCase();
-  actions.append(
-    act('Đặt lại chữ ' + ch, () => { resetGlyph(ch, fam); done(); }),
-    act(`Đặt lại họ ${lowF} (thường)`, () => { resetFamily(lowF); done(); }),
-    act(`Đặt lại họ ${upF} (HOA)`, () => { resetFamily(upF); done(); }));
-  const mine = relinkButton('Trả ' + ch + ' về liên kết', () => relink(ch));
-  mine.disabled = !offLink(ch);
-  const every = relinkButton('Trả tất cả', async () => { if (await ask('Đưa mọi chữ đang lệch về liên kết? Chỉnh riêng của từng chữ sẽ mất.')) relinkAll(); });
-  every.disabled = !allChars().some(offLink);
-  actions.append(mine, every);
-  panel.append(section('Họ chữ ' + fam, actions));
+  panel.append(cards);
 }
 
 function renderAll() {
@@ -11213,7 +11737,7 @@ $('cards').addEventListener('keydown', e => {
   const kind = e.altKey ? (a.mark ? 'mark' : null) : (a.tone ? 'tone' : a.dot ? 'dot' : a.mark ? 'mark' : null);
   selectCard(card);
   if (kind) {
-    const t = dragTarget(kind, ch, fam), k = e.shiftKey ? 5 : 1, clamp = v => Math.max(-12, Math.min(12, v));
+    const t = dragTarget(kind, ch, fam), k = e.shiftKey ? 5 : 1, clamp = v => Math.max(-MP_LIM, Math.min(MP_LIM, v));
     t.set('x', clamp(t.obj.x + dir[0] * k)); t.set('y', clamp(t.obj.y + dir[1] * k));
     mirror(famChar()); renderCards(); renderPanel(); markChanged();
   }
@@ -11261,7 +11785,7 @@ $('cards').addEventListener('pointerdown', e => {
 
 window.addEventListener('pointermove', e => {
   if (!drag.on) return;
-  const p = drag.toFont(e), clamp = v => Math.max(-12, Math.min(12, v));
+  const p = drag.toFont(e), clamp = v => Math.max(-MP_LIM, Math.min(MP_LIM, v));
   const nx = clamp(drag.start.x + Math.round((p.x - drag.p0.x) / BLOCK));
   const ny = clamp(drag.start.y + Math.round((p.y - drag.p0.y) / BLOCK));   // đã đổi chiều Y: lên là dương
   if (nx === drag.target.obj.x && ny === drag.target.obj.y) return;
@@ -11276,23 +11800,38 @@ $('fixAll').addEventListener('click', () => App.rebuildChars(allChars().filter(b
 $('ghostChk').addEventListener('change', e => { ui.ghost = e.target.checked; renderCards(); });
 $('gridChk').addEventListener('change', e => { ui.grid = e.target.checked; renderCards(); });
 $('colorChk').addEventListener('change', e => { ui.color = e.target.checked; renderCards(); });
+function stkPlaceCaret(e) {
+  const svg = $('stackSvg'), inp = $('stkText'), xs = stk.xs; if (!xs || !svg.getScreenCTM) return;
+  const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const x = pt.matrixTransform(svg.getScreenCTM().inverse()).x;
+  let c = 0; for (let i = 1; i < xs.length; i++) if (Math.abs(xs[i] - x) < Math.abs(xs[c] - x)) c = i;
+  const v = inp.value.normalize('NFC'); if (v !== inp.value) inp.value = v;
+  const idx = [...v].slice(0, c).join('').length; inp.setSelectionRange(idx, idx);
+}
+$('stackSvg').addEventListener('mousedown', e => e.preventDefault());
+let stkRaf = 0; const stkSched = () => { if (stkRaf) return; stkRaf = requestAnimationFrame(() => { stkRaf = 0; renderStack(); }); };
+$('stkText').addEventListener('focus', stkSched); $('stkText').addEventListener('blur', stkSched);
+document.addEventListener('selectionchange', () => { if (document.activeElement === $('stkText')) stkSched(); });
 $('stackPanel').addEventListener('click', e => {
-  const m = e.target.closest('[data-stk-mode]'), c = e.target.closest('[data-stk-case]'), h = e.target.closest('[data-stk-ch]'),
-    j = e.target.closest('[data-sf]'), p = e.target.closest('#stackSvg [data-st]');
+  const m = e.target.closest('[data-stk-mode]'), c = e.target.closest('[data-stk-case]'), h = e.target.closest('[data-stk-tone]'),
+    j = e.target.closest('#stackScan [data-sf]'), p = e.target.closest('#stackSvg [data-st]');
+  if (e.target.closest('#stkw')) { $('stkText').focus({ preventScroll: true }); stkPlaceCaret(e); }
   if (e.target.closest('#stkMin')) stk.min = !stk.min;
   else if (e.target.closest('#stkScanBtn')) { stkScan(); return; }
+  else if (e.target.closest('#stkSync')) { stk.auto = true; stk.text = famChar(); }
   else if (j) { ui.family = j.dataset.sf.toLowerCase(); ui.upper = j.dataset.su === '1'; ui.tone = j.dataset.st; renderAll(); return; }
-  else if (p) { ui.upper = stk.up; ui.tone = p.dataset.st; renderAll(); return; }
+  else if (p) { const f = p.dataset.sf, lo = f.toLowerCase(); if (FAMILIES.includes(lo)) { ui.family = lo; ui.upper = f !== lo; ui.tone = p.dataset.st; renderAll(); } return; }
   else if (m) stk.mode = m.dataset.stkMode;
-  else if (c) stk.up = c.dataset.stkCase === '1';
-  else if (h) { const ch = h.dataset.stkCh; if (stk.hide.has(ch)) stk.hide.delete(ch); else stk.hide.add(ch); }
+  else if (c) { stk.auto = false; stk.text = c.dataset.stkCase === '1' ? stk.text.toUpperCase() : stk.text.toLowerCase(); }
+  else if (e.target.closest('#stkw')) { }
+  else if (h) { const t = h.dataset.stkTone; if (stk.hide.has(t)) stk.hide.delete(t); else stk.hide.add(t); }
   else return;
   renderStack();
 });
+$('stkText').addEventListener('input', e => { stk.text = e.target.value; stk.auto = false; renderStack(); });
 $('stkPer').addEventListener('change', e => { stk.per = e.target.checked; renderStack(); });
 $('stkGap').addEventListener('input', e => { stk.gap = +e.target.value; renderStack(); });
 $('stkLine').addEventListener('change', e => { stk.line = e.target.checked; renderStack(); });
-$('stkRef').addEventListener('change', e => { stk.ref = e.target.value; renderStack(); });
+$('stkRef').addEventListener('change', e => { stk.refTone = e.target.value; renderStack(); });
 $('scanJump').addEventListener('click', e => {
   const b = e.target.closest('[data-jump]'); if (!b) return;
   const ch = b.dataset.jump, fam = famOfGlyph(ch), t = TONES.find(x => glyphChar(fam, x) === ch);
@@ -11334,6 +11873,7 @@ const Studio=(()=>{
 const $=id=>document.getElementById(id),custom={};
 const P=new paper.PaperScope();P.setup(document.createElement('canvas'));P.view.autoUpdate=false;
 let env=null,cur={role:'circ',upper:false},set=[],base=[],view=null,hist=[],redo=[],drag=null;
+let uz=1,upx=0,upy=0,handOn=false,syncView=()=>{};   // góc nhìn do người dùng chỉnh trên bảng vẽ: zoom + dời (đơn vị font)
 const HINT={circ:'â ê ô',breve:'ă',horn:'ơ ư',grave:'à',hook:'ả',tilde:'ã',acute:'á',dot:'ạ',bar:'đ'};
 const READY=['own','font','spare'];
 // Dấu đã có sẵn thành chữ (trong font hoặc SVG tổng hợp) thì thay ô dấu bằng chính chữ đó
@@ -11380,19 +11920,19 @@ function toContours(list){
 }
 // ---- danh sách ô dấu ----
 function renderList(){
-  const glyphTile=ch=>{const g=gidCh(ch),cell=g===undefined?cellOf(ch):null;let body='',txt='có trong font';
+  const glyphTile=ch=>{const g=gidCh(ch),cell=g===undefined?cellOf(ch):null;let body='',txt='';
     if(g!==undefined){const d=env.font.outline(g).map(env.pathOf).join(''),bb=Gen.box(env.font.outline(g).map(c=>({pts:c.pts,on:c.on}))),pad=env.font.upm*.05;
       body=`<svg viewBox="${bb.x0-pad} ${-bb.y1-pad} ${bb.w+2*pad} ${bb.h+2*pad}"><path d="${d}"/></svg>`}
     else{txt='từ SVG đã nạp';const bg=gidCh(BASEOF[ch]),bo=bg===undefined?[]:env.font.outline(bg),
       all=[...bo.map(c=>({pts:c.pts,on:c.on})),...cell],bb=Gen.box(all),pad=env.font.upm*.05;
       body=`<svg viewBox="${bb.x0-pad} ${-bb.y1-pad} ${bb.w+2*pad} ${bb.h+2*pad}"><path d="${cell.map(env.pathOf).join('')}"/><path class="base" d="${bo.map(env.pathOf).join('')}"/></svg>`}
-    return`<div class="slot ok glyph">${body}<b>${ch}</b><small>${txt}</small></div>`};
+    return`<button type="button" class="slot ok glyph" data-glyph="${ch}" aria-pressed="${cur.glyph===ch}">${body}<b>${ch}</b>${txt?`<small>${txt}</small>`:''}</button>`};
   const two=Gen.ROLES.some(satisfied);$('slots').classList.toggle('two',two);
   $('slots').innerHTML=Gen.ROLES.map(r=>{if(satisfied(r))return GLYPHS[r].map(glyphTile).join('');const p=look(r,cur.upper),k=p?p.kind:'none';
-    const txt={own:'bạn đã chốt',font:'có trong font',spare:'mượn dấu rời',missing:'font không có dấu',none:'thiếu chữ mẫu'}[k];
+    const txt={own:'bạn đã chốt',font:'',spare:'mượn dấu rời',missing:'font không có dấu',none:'thiếu chữ mẫu'}[k];
     let svg='';if(p){const b=Gen.box([...p.base,...p.set]),pad=env.font.upm*.05;
       svg=`<svg viewBox="${b.x0-pad} ${-b.y1-pad} ${b.w+2*pad} ${b.h+2*pad}"><path class="base" d="${p.base.map(env.pathOf).join('')}"/><path d="${p.set.map(env.pathOf).join('')}"/></svg>`}
-    return`<button type="button" class="slot${READY.includes(k)?' ok':''}" data-role="${r}" aria-pressed="${r===cur.role}">${svg}<b>${Gen.NAMES[r]}</b><small>${txt}</small></button>`}).join('');
+    return`<button type="button" class="slot${READY.includes(k)?' ok':''}" data-role="${r}" aria-pressed="${r===cur.role}">${svg}<b>${Gen.NAMES[r]}</b>${txt?`<small>${txt}</small>`:''}</button>`}).join('');
   const miss=missing();
   const learned=Object.keys(custom['~cells']||{}).length;
   $('genBtn').disabled=miss.length>0&&!learned;
@@ -11400,36 +11940,71 @@ function renderList(){
   $('buildNote').classList.toggle('warn',miss.length>0&&!learned);
   renderSheet();
 }
+let xn=0,xedge=Infinity;   // số chữ phụ đang hiện cạnh chữ mẫu · mép phải vùng được tô
+const moreOf=()=>{if(cur.glyph||!set.length||!env||!env.font)return[];try{return Gen.previewMore(env.font,env.opts(),cur.role,cur.upper,set)}catch(e){return[]}};
 function fit(){
-  const p=look(cur.role,cur.upper);if(!p){view=null;return}
-  const b=Gen.box([...p.base,...p.set]),svg=$('pad'),k=Zoom.k();   // cỡ chung: 1 đơn vị font = k px
+  const p=cur.glyph?{base,set}:look(cur.role,cur.upper);if(!p){view=null;xn=0;xedge=Infinity;return}
+  const bRef=Gen.box([...p.base,...p.set]),svg=$('pad'),k=Zoom.k();   // cỡ chung: 1 đơn vị font = k px
   const W=svg.clientWidth||600,H=svg.clientHeight||440;
-  const kf=Math.min(W/(Math.max(b.w,1)*1.35),H/(Math.max(b.h,1)*1.3)),kk=isFinite(kf)&&kf>0?Math.max(k,kf):k;   // phóng vừa khung, cỡ xem chung chỉ phóng thêm
-  const w=W/kk,h=H/kk;
-  view={x:b.cx-w/2,y:-(Math.max(b.y1,0)+Math.min(b.y0,0))/2-h/2,w,h};
+  const zf=b=>Math.min(W/(Math.max(b.w,1)*1.35),H/(Math.max(b.h,1)*1.3));
+  // chữ phụ: chỗ rộng hiện nhiều (tối đa 5), chỗ hẹp hiện ít; khi ghim (màn hẹp) chỉ 2–3 chữ kể cả chữ mẫu
+  const ex=p.set.length&&!cur.glyph?moreOf():[],pinned=!!window.matchMedia&&matchMedia('(max-width:980px)').matches,minPx=pinned?30:36;
+  const boxN=n=>Gen.box([...p.base,...p.set,...ex.slice(0,n).flatMap(e=>[...e.base,...e.set])]);
+  // Mọi chữ trong bảng cùng một cỡ (cố định theo em của font và kích thước ô, ô vuông chứa ~3 chữ); ô càng dài ngang thì hiện càng nhiều chữ phụ.
+  const upmK=env.font.upm,kS=Math.min(H/(upmK*1.05),W/(upmK*1.9));   // cỡ cố định theo em của font (không phụ thuộc chữ/dấu đang chọn)
+  let n=ex.length;while(n>0&&boxN(n).w*kS*1.1>W)n--;
+  const b=n?boxN(n):bRef;xn=n;xedge=n?ex.edge:Infinity;
+  const kf=n?kS:zf(b),kk=n&&isFinite(kf)&&kf>0?kf:(isFinite(kf)&&kf>0?Math.max(k,kf):k);
+  const w=W/kk,h=H/kk,cx=!n&&k>kf?bRef.cx:b.cx;   // đã phóng quá cỡ vừa khung thì bám theo chữ mẫu
+  view={x:cx-w/2,y:-(Math.max(b.y1,0)+Math.min(b.y0,0))/2-h/2,w,h};
+  if(uz!==1||upx||upy){const mx=view.x+view.w/2+upx,my=view.y+view.h/2+upy,w2=view.w/uz,h2=view.h/uz;view={x:mx-w2/2,y:my-h2/2,w:w2,h:h2}}
 }
-function select(role,upper){
-  cur={role,upper};hist=[];redo=[];drag=null;
-  const p=look(role,upper);
-  $('slotTitle').textContent=`Dấu ${Gen.NAMES[role].toLowerCase()} · ${upper?'chữ HOA':'chữ thường'} (dùng cho ${HINT[role]})`;
+// Phần "thêm" của ơ ư đ so với chữ gốc: lấy theo contour trùng khít; nếu font vẽ lại cả chữ (không trùng) thì tách bằng phép trừ hình
+function hornOnly(glyph,baseCs){
+  try{
+    const mk=cs=>new P.CompoundPath({children:cs.map(asPaper),fillRule:'nonzero',insert:false}),
+      g=mk(glyph),bs=mk(baseCs),r=g.subtract(bs,{insert:false}),B=bs.bounds,ref=B.width*B.height;
+    const ps=(r.children||[r]).filter(x=>{if(!x.segments||x.segments.length<3)return false;
+      const w=x.bounds.width*x.bounds.height;return w>ref*.006&&Math.abs(x.area)/w>.3});   // bỏ vụn mỏng do hai nét chữ lệch nhau chút ít
+    return ps.length?toContours(ps.map(fromPaper)):[];
+  }catch(e){return[]}
+}
+function glyphView(ch){const oc=c=>env.font.outline(c).map(k=>({pts:k.pts,on:k.on})),bg=gidCh(BASEOF[ch]),bo=bg===undefined?[]:oc(bg),g=gidCh(ch);
+  if(g===undefined)return{base:bo,set:cellOf(ch)||[]};
+  const all=oc(g);
+  // KHÔNG lấy "contour khác chữ gốc" làm phần thêm: râu ơ/ư thường nằm chung contour ngoài của chữ (chỉ contour lỗ trùng), lấy riêng sẽ thành khối đặc.
+  // Luôn tách bằng phép trừ hình: (cả chữ) − (chữ gốc) = phần râu / gạch.
+  // Chữ đã có sẵn trong font (ơ ư đ…) chỉ để xem: tô nguyên chữ như bình thường, không tách râu / gạch (tách bằng phép trừ làm viền thân bị tô đặc).
+  return{base:all,set:[]};                                                     // không tách được: hiện cả chữ như chữ thường, không tô đặc
+}
+function select(role,upper,glyph){
+  if(!glyph&&satisfied(role))glyph=GLYPHS[role].find(c=>(c!==c.toLowerCase())===upper)||GLYPHS[role][0];
+  if(glyph&&!satisfied(role))glyph=undefined;
+  if(glyph){upper=glyph!==glyph.toLowerCase();$('upperChk').checked=upper}
+  cur={role,upper,glyph};hist=[];redo=[];drag=null;
+  const p=glyph?glyphView(glyph):look(role,upper);
+  $('slotTitle').textContent=glyph?`${glyph} · có sẵn trong font (chỉ xem, không sửa)`:`Dấu ${Gen.NAMES[role].toLowerCase()} · ${upper?'chữ HOA':'chữ thường'} (dùng cho ${HINT[role]})`;
   base=p?p.base:[];set=p?clone(p.set):[];
+  {const vo=!!glyph,pp=$('padPanel');if(pp){pp.classList.toggle('vo',vo);pp.querySelectorAll('.actbar .group:not(#viewGroup),.padkeep').forEach(e=>{e.inert=vo})}}
   const px=unit().pixel;$('importBox').hidden=px;$('scaleGroup').hidden=px;
   $('padHelp').textContent=px?'Bấm hoặc kéo để tô ô; bắt đầu trên ô đã tô thì xoá.':'Dán mã SVG hoặc tải file .svg · chỉ lấy phần tô, nét viền (stroke) cần chuyển thành hình trước.';
-  $('pad').classList.toggle('paint',px);
+  $('pad').classList.toggle('paint',px&&!glyph);
+  uz=1;upx=0;upy=0;syncView();   // đổi dấu khác: về khung nhìn vừa chữ, không giữ độ lệch cũ
   fit();renderPad();renderList();
 }
 function renderPad(){
   const svg=$('pad');if(!view){svg.innerHTML='';return}
   svg.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);
-  const u=unit();let grid='';
+  const u=unit();let grid='',xtra='';
+  if(xn)for(const e of moreOf().slice(0,xn))xtra+=`<path class="base xt" d="${e.base.map(env.pathOf).join('')}"/><path class="mk xt" d="${e.set.map(env.pathOf).join('')}"/>`;
   if(u.pixel){for(let i=Math.ceil(view.x/u.unit);i*u.unit<=view.x+view.w;i++)grid+=`M${i*u.unit} ${view.y}v${view.h}`;
     for(let i=Math.ceil(view.y/u.unit);i*u.unit<=view.y+view.h;i++)grid+=`M${view.x} ${i*u.unit}h${view.w}`}
-  svg.innerHTML=`<path class="grid" d="${grid}"/><path class="axis" d="M${view.x} 0h${view.w}"/><path class="base" d="${base.map(env.pathOf).join('')}"/><path class="mk" d="${set.map(env.pathOf).join('')}"/>`;
+  svg.innerHTML=`<path class="grid" d="${grid}"/><path class="axis" d="M${view.x} 0h${view.w}"/><path class="base" d="${base.map(env.pathOf).join('')}"/><path class="mk" d="${set.map(env.pathOf).join('')}"/>${xtra}`;
 }
 const push=()=>{hist.push(clone(set));if(hist.length>100)hist.shift();redo=[]};
 function commit(){const k=slotKey();if(set.length)custom[k]=clone(set);else delete custom[k];renderPad();renderList();env.changed()}
-function step(from,to){if(!from.length)return;to.push(clone(set));set=from.pop();commit()}
-function edit(fn){if(!view)return;push();fn();commit()}
+function step(from,to){if(cur.glyph||!from.length)return;to.push(clone(set));set=from.pop();commit()}
+function edit(fn){if(!view||cur.glyph)return;push();fn();commit()}
 const map=fn=>{set=set.map(c=>({on:c.on,pts:c.pts.map(([x,y])=>fn(x,y).map(Math.round))}))};
 function move(dx,dy){const u=unit(),s=u.pixel?u.unit:env.font.upm/200;edit(()=>map((x,y)=>[x+dx*s,y+dy*s]))}
 function scale(k){if(!set.length)return;const b=Gen.box(set),cy=(b.y0+b.y1)/2;edit(()=>map((x,y)=>[b.cx+(x-b.cx)*k,cy+(y-cy)*k]))}
@@ -11556,7 +12131,7 @@ function renderSheet0(){
     const st=L[cell.ch]?(bad.length?'wn':'ok'):'todo',dim=sheetState.filter&&cell.need&&st!==sheetState.filter?' dim':'';
     h+=`<button type="button" data-ch="${cell.ch}" class="${L[cell.ch]?(bad.length?'wn':'ok'):''}${cell.ch===selCell?' sel':''}${sheetState.recent&&sheetState.recent.has(cell.ch)?' rc':''}${dim}${cell.need?'':' no'}"${cell.need?'':' disabled'} title="${cell.ch}${L[cell.ch]?(bad.length?' · '+bad.join('; '):' · đã học'):cell.need?' · chưa có hình':''}">${cell.ch}</button>`});
   m.innerHTML=h;
-  $('sheetCount').textContent=n?`Đã học ${n}/${need} ô${warn?` · ${warn} ô cần xem lại (cam)`:''}.`:'Chưa học ô nào. Tải mẫu, vẽ dấu, rồi nạp lại file.';
+  $('sheetCount').textContent=n?`Đã học ${n}/${need} ô${warn?` · ${warn} ô cần xem lại (cam)`:''}.`:'Chưa học ô nào.';
   $('sheetReload').disabled=!sheetState.fh;$('sheetUndo').disabled=!cellHist.length;$('sheetRedo').disabled=!cellRedo.length;$('sheetBack').disabled=sheetState.preLoad==null;
   const d=$('cellDetail');
   if(!selCell||!ready){d.innerHTML='';return}
@@ -11647,7 +12222,7 @@ function importSvg(text,name){
     const k=Math.max(want.w,want.h)/Math.max(bb.width,bb.height),cx=bb.x+bb.width/2,cy=bb.y+bb.height/2,tx=want.cx,ty=(want.y0+want.y1)/2;
     const fitted=list.map(c=>({closed:true,pts:c.pts.map(n=>N(tx+(n.x-cx)*k,ty+(n.y-cy)*k,n.ix*k,n.iy*k,n.ox*k,n.oy*k))}));
     const made=toContours(fitted);if(!made.length)throw new Error('hình quá nhỏ hoặc rỗng');
-    push();set=made;$('svgText').value='';commit();env.status(`Đã nhập ${made.length} hình vào dấu ${Gen.NAMES[cur.role].toLowerCase()}.`);
+    push();set=made;commit();env.status(`Đã nhập ${made.length} hình vào dấu ${Gen.NAMES[cur.role].toLowerCase()}.`);
   }catch(e){env.status('Không nhập được SVG: '+e.message,true)}
 }
 // ---- tô ô (font pixel) ----
@@ -11657,6 +12232,7 @@ function cellAt(p){const U=unit(),u=U.unit,k=(U.block||u)/u,r=v=>Math.round(v*u)
   return{box:Gen.rect(r(x),r(y),r(x+k),r(y+k)),mid:[(x+k/2)*u,(y+k/2)*u]}}
 const asPaper=c=>ppath(fromContour(c));
 function paint(e){
+  if(pos(e)[0]>xedge)return;
   const c=cellAt(pos(e)),mid=new P.Point(c.mid),hit=set.findIndex(x=>asPaper(x).contains(mid));
   if(drag.erase){if(hit<0)return;const r=asPaper(set[hit]).subtract(asPaper(c.box),{insert:false});
     set.splice(hit,1,...toContours((r.children||[r]).filter(x=>x.segments.length>2).map(fromPaper)))}
@@ -11665,15 +12241,45 @@ function paint(e){
 }
 function init(e){
   env=e;
-  $('slots').addEventListener('click',ev=>{const b=ev.target.closest('[data-role]');if(b)select(b.dataset.role,cur.upper)});
+  $('slots').addEventListener('click',ev=>{const gl=ev.target.closest('[data-glyph]');if(gl){const ch=gl.dataset.glyph,r=Object.keys(GLYPHS).find(k=>GLYPHS[k].includes(ch));return select(r,ch!==ch.toLowerCase(),ch)}const b=ev.target.closest('[data-role]');if(b)select(b.dataset.role,cur.upper)});
   $('upperChk').addEventListener('change',ev=>select(cur.role,ev.target.checked));
   const pad=$('pad');
+  // ---- Khung nhìn bảng vẽ: zoom (Ctrl+lăn chuột / chụm hai ngón / nút), dời (công cụ bàn tay / chuột giữa / hai ngón) ----
+  const ptrs=new Map();let pan=null,pinch=null;
+  const refresh=()=>{if(!view)return;fit();renderPad()};
+  const zoomAt=(f,fx,fy)=>{if(!view)return;const nz=Math.max(.25,Math.min(16,uz*f));f=nz/uz;if(f===1)return;
+    const px=view.x+view.w*fx,py=view.y+view.h*fy,nw=view.w/f,nh=view.h/f,nx=px-nw*fx,ny=py-nh*fy;
+    upx+=(nx+nw/2)-(view.x+view.w/2);upy+=(ny+nh/2)-(view.y+view.h/2);uz=nz;refresh()};
+  const panBy=(dx,dy)=>{if(!view)return;const r=pad.getBoundingClientRect();if(!r.width||!r.height)return;
+    upx-=dx*view.w/r.width;upy-=dy*view.h/r.height;refresh()};
+  syncView=()=>{pad.classList.toggle('hand',handOn);$('handBtn').setAttribute('aria-pressed',String(handOn))};
+  const frac=(cx,cy)=>{const r=pad.getBoundingClientRect();return[(cx-r.left)/(r.width||1),(cy-r.top)/(r.height||1)]};
+  pad.addEventListener('pointerdown',ev=>{
+    ptrs.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+    if(ptrs.size===2){if(drag){drag=null;commit()}pan=null;const [a,b]=[...ptrs.values()];
+      pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,mx:(a.x+b.x)/2,my:(a.y+b.y)/2};ev.preventDefault();ev.stopImmediatePropagation();return}
+    if(handOn||ev.button===1){ev.preventDefault();ev.stopImmediatePropagation();try{pad.setPointerCapture(ev.pointerId)}catch(e){}
+      pan={id:ev.pointerId,x:ev.clientX,y:ev.clientY};pad.classList.add('panning')}
+  },true);
+  pad.addEventListener('pointermove',ev=>{
+    if(ptrs.has(ev.pointerId))ptrs.set(ev.pointerId,{x:ev.clientX,y:ev.clientY});
+    if(pinch&&ptrs.size>=2){const [a,b]=[...ptrs.values()],d=Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2;
+      panBy(mx-pinch.mx,my-pinch.my);const [fx,fy]=frac(mx,my);zoomAt(d/pinch.d,fx,fy);pinch={d,mx,my};ev.stopImmediatePropagation();return}
+    if(pan&&ev.pointerId===pan.id){panBy(ev.clientX-pan.x,ev.clientY-pan.y);pan.x=ev.clientX;pan.y=ev.clientY;ev.stopImmediatePropagation()}
+  },true);
+  const upPtr=ev=>{ptrs.delete(ev.pointerId);if(ptrs.size<2)pinch=null;if(pan&&ev.pointerId===pan.id){pan=null;pad.classList.remove('panning')}};
+  pad.addEventListener('pointerup',upPtr,true);pad.addEventListener('pointercancel',upPtr,true);
+  pad.addEventListener('wheel',ev=>{if(!(ev.ctrlKey||ev.metaKey))return;ev.preventDefault();const [fx,fy]=frac(ev.clientX,ev.clientY);zoomAt(Math.exp(-ev.deltaY*.0025),fx,fy)},{passive:false});
+  $('handBtn').addEventListener('click',()=>{handOn=!handOn;syncView()});
+  $('zInBtn').addEventListener('click',()=>zoomAt(1.25,.5,.5));
+  $('zOutBtn').addEventListener('click',()=>zoomAt(1/1.25,.5,.5));
+  $('fitBtn').addEventListener('click',()=>{uz=1;upx=0;upy=0;refresh()});
   document.addEventListener('viethoa-zoom',()=>{if(env&&env.font&&view&&!$('s-gen').hidden){fit();renderPad()}});
   if(window.ResizeObserver)new ResizeObserver(()=>{if(env&&env.font&&view&&!$('s-gen').hidden){fit();renderPad()}}).observe($('pad'));
   $('gHelpBtn').addEventListener('click',()=>$('gHelp').showModal());
   $('gHelpClose').addEventListener('click',()=>$('gHelp').close());
   $('gHelp').addEventListener('click',e=>{if(e.target===$('gHelp'))$('gHelp').close()});
-  pad.addEventListener('pointerdown',ev=>{if(!view||ev.button||!unit().pixel)return;ev.preventDefault();pad.setPointerCapture(ev.pointerId);push();
+  pad.addEventListener('pointerdown',ev=>{if(!view||cur.glyph||ev.button||!unit().pixel)return;ev.preventDefault();pad.setPointerCapture(ev.pointerId);push();
     const m=new P.Point(cellAt(pos(ev)).mid);drag={erase:set.some(x=>asPaper(x).contains(m))};paint(ev)});
   pad.addEventListener('pointermove',ev=>{if(drag)paint(ev)});
   const end=()=>{if(drag){drag=null;commit()}};pad.addEventListener('pointerup',end);pad.addEventListener('pointercancel',end);
@@ -11683,14 +12289,15 @@ function init(e){
   on('autoBtn',()=>{delete custom[slotKey()];env.changed();select(cur.role,cur.upper)});
   on('mvL',()=>move(-1,0));on('mvR',()=>move(1,0));on('mvU',()=>move(0,1));on('mvD',()=>move(0,-1));
   on('bigger',()=>scale(1.08));on('smaller',()=>scale(1/1.08));on('flipH',()=>flip(true));on('flipV',()=>flip(false));
-  on('svgApply',()=>importSvg($('svgText').value));
-  on('sheetBtn',downloadSheet);
-  $('svgText').addEventListener('paste',ev=>{const t=ev.clipboardData.getData('image/svg+xml')||ev.clipboardData.getData('text/plain');if(t){ev.preventDefault();ev.stopPropagation();importSvg(t)}});
+  on('svgPick',()=>$('svgFile').click());
+  on('svgApply',async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){return env.status('Không đọc được clipboard (trình duyệt chưa cho phép). Hãy dùng nút tải file SVG.',true)}
+    if(!t||!t.trim())return env.status('Clipboard đang trống.',true);importSvg(t)});
+  if($('sheetBtn'))on('sheetBtn',downloadSheet);
   const read=async f=>{if(!f)return;if(f.size>2e6)return env.status('File SVG quá lớn (trên 2 MB).',true);importSvg(await f.text(),f.name)};
   const readAll=async fs=>{for(const f of fs)await read(f)};
   $('svgFile').addEventListener('change',ev=>{const fs=[...ev.target.files];ev.target.value='';readAll(fs)});
   $('sheetFile').addEventListener('change',ev=>{const fs=[...ev.target.files];ev.target.value='';readAll(fs)});
-  $('sheetPick').addEventListener('click',async()=>{
+  if($('sheetPick'))$('sheetPick').addEventListener('click',async()=>{
     if(!window.showOpenFilePicker)return $('sheetFile').click();
     try{const [h]=await window.showOpenFilePicker({types:[{description:'SVG',accept:{'image/svg+xml':['.svg']}}]});sheetState.fh=h;await read(await h.getFile())}
     catch(e){if(e&&e.name!=='AbortError')env.status('Không mở được file: '+e.message,true)}renderSheet()});
@@ -11716,7 +12323,7 @@ function init(e){
     const d=ev.clipboardData,file=[...d.files].find(f=>/svg/.test(f.type));if(file){ev.preventDefault();return read(file)}
     const t=d.getData('image/svg+xml')||d.getData('text/plain');if(t){ev.preventDefault();importSvg(t)}});
 }
-return{init,refresh:()=>select(cur.role,cur.upper),missing,
+return{init,refresh:()=>select(cur.role,cur.upper,cur.glyph),missing,
   shown:()=>{if(env&&env.font){fit();renderPad()}},
   dump:()=>clone(custom),dumpVec:()=>undefined,sheetSvg:()=>makeSheet(),
   load(c){for(const k in custom)delete custom[k];Object.assign(custom,clone(c||{}))}};
@@ -11819,16 +12426,17 @@ function apply(font,name,assemble){
   return{buf:assemble(t,sfnt),name:file};
 }
 const field=(key,label,wide)=>`<label class="field${wide?' wide':''}"><span>${label}</span><input id="m-${key}" data-meta="${key}" type="text" autocomplete="off"></label>`;
-$('metaBox').innerHTML=`<h2>Chỉnh sửa thông tin font</h2><div class="note">Các ô đã điền sẵn thông tin gốc của font; sửa ô nào thì ô đó được ghi đè khi xuất.</div>
+$('metaBox').innerHTML=`<div class="mhead"><h2>Chỉnh sửa thông tin font</h2><button type="button" id="metaReset" title="Xoá mọi chỗ đã sửa, giữ nguyên như font">Đặt lại tất cả</button></div>
   <h3>Tên và bản quyền</h3><div class="fields">${NAMES.filter(([i])=>i!==1).map(([i,l])=>field('n'+i,l,[0,10,13].includes(i))).join('')}${field('vendor','Mã vendor trong OS/2 (4 ký tự)')}</div>
   <h3>Bảng tên TTF (name table)</h3>
   <div class="note">Từng bản ghi tên trong font: Name ID, nền tảng, ngôn ngữ. Sửa nội dung ngay trong ô, “Xoá” để bỏ bản ghi, hoặc thêm bản ghi mới (ví dụ tên tiếng Việt). Ô viền xanh là chỗ bạn đã sửa. Nếu trùng với các ô ở mục trên thì bảng này được ưu tiên.</div>
   <div id="nameRecs"></div>
   <div class="nadd"><select id="nn-id" aria-label="Name ID">${[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,16,17,18,19,21,22,25].map(i=>`<option value="${i}">${i} · ${NID_LABEL[i]}</option>`).join('')}</select><select id="nn-lang" aria-label="Ngôn ngữ">${Object.entries(LANGS).map(([k,v])=>`<option value="${+k}">${v}</option>`).join('')}</select><input id="nn-text" type="text" placeholder="Nội dung bản ghi mới" autocomplete="off"><button type="button" data-act="add">Thêm bản ghi</button></div>
-  <h3>Metric (đơn vị font)</h3><div class="fields">${METRICS.map(([k,l])=>field(k,l)).join('')}</div>
-  <p><button type="button" id="metaReset">Xoá hết, giữ nguyên như font</button></p>`;
+  <h3>Metric (đơn vị font)</h3><div class="fields">${METRICS.map(([k,l])=>field(k,l)).join('')}</div>`;
 {const ex=$('exBar');if(ex){const w=document.createElement('div');w.className='exfs';
-  w.innerHTML=field('n1','Tên font')+field('file','Tên file');ex.insertBefore(w,ex.firstChild);
+  w.innerHTML=field('n1','Tên font')+field('file','Tên file').replace('</label>','<em id="m-file-ext" class="fext" aria-hidden="true">.ttf</em></label>');ex.insertBefore(w,ex.firstChild);
+  w.querySelector('#m-file').parentElement.classList.add('hasext');
+  const sx=()=>{const f=document.getElementById('outFmt');$('m-file-ext').textContent='.'+((f&&f.value)||'ttf')};sx();const of=document.getElementById('outFmt');if(of)of.addEventListener('change',sx);setInterval(sx,400);
   ex.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('[data-meta]'))$('metaBox').dispatchEvent(new Event('input',{bubbles:true}))})}}
 $('metaBox').addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches('#nameRecs input'))return;
   const k=t.dataset.k,[pid,eid,lang,nid]=k.split('-').map(Number),orig=recs.find(r=>rkey(r)===k);
@@ -12288,10 +12896,10 @@ function exportCheck(){
   const n=Kern.count(),issues=(missing.length?1:0)+(off.length?1:0);
   const fmt=a=>{const u=[...new Set(a)];return u.slice(0,12).join(' ')+(u.length>12?` …+${u.length-12}`:'')};
   const row=(cls,icon,label,val,go,a)=>`<div class="exrow ${cls}"><span class="exi">${icon}</span><span class="exl">${label}</span><span class="exv">${val}</span>${go?`<button type="button" data-go="${go}">${a} ${IC.arrow}</button>`:''}</div>`;
-  if(box)box.innerHTML=`<div class="exverdict ${issues?'bad':'ok'}">${issues?`${IC.warn} Còn ${issues} mục cần xem trước khi xuất`:`${IC.ok} Sẵn sàng xuất`}</div>`
-    +(missing.length?row('bad',IC.warn,'Chữ còn thiếu',`${missing.length}/${Gen.ALL.length} chữ: ${esc(fmt(missing))}`,'check','Xem việc còn lại'):row('ok',IC.ok,'Chữ tiếng Việt',`đủ ${Gen.ALL.length}/${Gen.ALL.length} chữ`))
-    +(off.length?row('bad',IC.warn,'Chữ lệch liên kết',`${off.length} chữ: ${esc(fmt(off))}`,'mark','Mở Chỉnh dấu'):row('ok',IC.ok,'Liên kết dấu','không có chữ nào lệch'))
-    +(n?row('ok',IC.ok,'Kerning',`${n} cặp sẽ được ghi vào font`,'kern','Mở Kerning'):row('neu','–','Kerning','chưa có cặp nào (bỏ qua nếu font không cần kerning)','kern','Mở Kerning'));
+  if(box)box.innerHTML=`<div class="exverdict ${issues?'bad':'ok'}">${issues?`${IC.warn} Còn ${issues} mục cần xem`:`${IC.ok} Sẵn sàng xuất`}</div>`
+    +(missing.length?row('bad',IC.warn,'Chữ Việt',`thiếu ${missing.length}: ${esc(fmt(missing))}`,'check','Xem'):row('ok',IC.ok,'Chữ Việt',`${Gen.ALL.length}/${Gen.ALL.length}`))
+    +(off.length?row('bad',IC.warn,'Liên kết dấu',`lệch ${off.length}: ${esc(fmt(off))}`,'mark','Mở'):row('ok',IC.ok,'Liên kết dấu','đạt'))
+    +(n?row('ok',IC.ok,'Kerning',`${n} cặp`,'kern','Mở'):row('neu','–','Kerning','chưa có','kern','Mở'));
   return{missing,off,n};
 }
 function sync(){ // đưa chỉnh dấu mới nhất sang kerning và phần soát chữ
@@ -12342,7 +12950,7 @@ function rebuild(keepPad){
   $('report').innerHTML=rows.map(r=>`<div>${r}</div>`).join('')+todoHtml;
   $('ungenBtn').disabled=!genOn;if(!keepPad)Studio.refresh();
   $('genInfo').classList.toggle('warn',nm.length>0);
-  $('genInfo').textContent=nm.length&&!gen.glyphs.size?`Lỗi: font không có ${nm.map(([r])=>hornLab(r)).join(', ')} nên chưa dựng được chữ nào.`:!gen.glyphs.size?'Font đã đủ chữ Việt. Muốn thay bằng dấu của bạn thì bật “Dựng lại cả chữ đã có”.':
+  $('genInfo').textContent=nm.length&&!gen.glyphs.size?`Lỗi: font không có ${nm.map(([r])=>hornLab(r)).join(', ')} nên chưa dựng được chữ nào.`:!gen.glyphs.size?'':
     `${genOn?'Đã dựng':'Xem trước'} ${gen.glyphs.size} chữ. Nguồn dấu: ${Object.entries(gen.sources).map(([r,s])=>`${Gen.NAMES[r]} (${s})`).join(', ')}.${gen.skipped.length?' Bỏ qua vì thiếu chữ gốc: '+gen.skipped.join(' '):''}`;
   const pv=gen.glyphs.size?Kern.readInfo(Gen.addGlyphs(src,gen.glyphs,Marks.encodeGlyph,Kern.assemble)):null;
   $('genTiles').innerHTML=pv?[...gen.glyphs.keys()].map(c=>tile(pv,c,'new')).join(''):'';
@@ -12394,9 +13002,9 @@ const Glyph=(()=>{
   }
   function card(g){
     const p=pack(g),u=p.upm,c=cpOf(g),x0=Math.min(0,p.ink?p.ink[0]:0)-u*.08,x1=Math.max(p.adv,p.ink?p.ink[2]:0)+u*.08;
-    const code=(c.length?'U+'+hex(c[0])+(c.length>1?' +'+(c.length-1):''):'chưa gán')+(p.ink?'':' · rỗng');
+    const code=(c.length?'U+'+hex(c[0])+(c.length>1?' +'+(c.length-1):''):'thiếu')+(p.ink?'':' · rỗng');
     return`<button type="button" class="gcard${c.length?'':' un'}" data-g="${g}" aria-pressed="${sel.has(g)}" title="Glyph #${g} · ${code}">`
-      +`<svg viewBox="${x0} ${-u*1.1} ${x1-x0} ${u*1.5}" aria-hidden="true"><path class="gb" d="M${x0} 0H${x1}M0 ${-u*1.1}V${u*.4}M${p.adv} ${-u*1.1}V${u*.4}"/><path d="${p.d}"/></svg>`
+      +`<svg viewBox="${x0} ${-u*1.1} ${x1-x0} ${u*1.5}" style="width:calc(var(--gz)*${((x1-x0)/(u*1.5)*84).toFixed(2)}px)" aria-hidden="true"><path class="gb" d="M${x0} 0H${x1}M0 ${-u*1.1}V${u*.4}M${p.adv} ${-u*1.1}V${u*.4}"/><path d="${p.d}"/></svg>`
       +`<small>#${g}</small><small>${code}</small></button>`;
   }
   /* Nút "Hiện thêm": hàng cuối còn chỗ trống thì nằm cùng hàng, lề phải; hàng cuối kín thì xuống hàng riêng, canh giữa */
@@ -12411,16 +13019,15 @@ const Glyph=(()=>{
     const need=Math.ceil((b.offsetWidth+gap)/(tr[0]+gap));
     if(cols-rem<need){own();return}
     b.style.gridColumn=(cols-need+1)+' / '+(cols+1);
-    /* cùng hàng: chữ trên nút thẳng baseline với dòng mã U+ của ô glyph cuối */
+    /* cùng hàng: chữ trên nút thẳng baseline với chữ lớn của ô glyph cuối */
     b.style.alignSelf='end';
-    const sm=cards[n-1].querySelector('small:last-of-type'),tn=[...b.childNodes].find(x=>x.nodeType===3);
-    if(!sm||!tn)return;
-    const pr=document.createElement('span');pr.style.cssText='display:inline-block;width:0;height:0';sm.appendChild(pr);
-    const sb=pr.getBoundingClientRect().bottom;pr.remove();
+    const sv=cards[n-1].querySelector('svg'),tn=[...b.childNodes].find(x=>x.nodeType===3),ctm=sv&&sv.getScreenCTM();
+    if(!sv||!tn||!ctm)return;
+    const pt=sv.createSVGPoint();pt.x=0;pt.y=0;const sb=pt.matrixTransform(ctm).y;   /* baseline của chữ lớn trong ô */
     const rg=document.createRange();rg.selectNodeContents(tn);const rr=rg.getBoundingClientRect(),bs=getComputedStyle(b),
       m=document.createElement('canvas').getContext('2d');m.font=bs.fontWeight+' '+bs.fontSize+' '+bs.fontFamily;
     const d=sb-(rr.bottom-m.measureText('x').fontBoundingBoxDescent);
-    if(isFinite(d)&&Math.abs(d)<40)b.style.marginBottom=(-d)+'px';
+    if(isFinite(d)&&Math.abs(d)<140)b.style.marginBottom=(-d)+'px';
   }
   function more(){
     const end=Math.min(view.length,shownN+PAGE);let h='';
@@ -12653,7 +13260,10 @@ const UNDO='<path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/>',REDO='<path d="m
 const D2={
   '#sheetUndo':[UNDO,'Hoàn tác thao tác ô',''],
   '#sheetRedo':[REDO,'Làm lại thao tác ô',''],
+  '#sheetBack':['<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7.5V12l3 2"/>','Quay lại trước lần nạp (trả các ô về trạng thái trước lần nạp gần nhất)',''],
   '#sheetReload':['<path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3L3.5 8.3"/><path d="M3.5 4v4.3h4.3"/>','Nạp lại file đã vẽ',''],
+  '#sheetBtn':['<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M4 19h16"/>','Tải mẫu SVG 16 ô (vẽ dấu vào layer “dau” rồi nạp lại)',''],
+  '#sheetPick':['<path d="M12 16V5M7.5 9.5 12 5l4.5 4.5M4 15v4h16v-4"/>','Nạp file SVG đã vẽ',''],
   '#sheetSave':['<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>','Lưu bộ ô ra file',''],
   '#sheetLoad':['<path d="M3 7h6l2 2h10v10H3z"/>','Nạp bộ ô từ file',''],
   '#glAll':[CHK+'<path d="m8 12 3 3 5-6"/>','Chọn tất cả đang lọc',''],
@@ -13505,20 +14115,28 @@ chipsEl.before(bar);
 const seg=(items,cb)=>{const g=mk('div','seg');items.forEach(([k,t],i)=>{const b=mk('button','',t);b.type='button';b.setAttribute('aria-pressed',i===0);b.onclick=()=>{qa('button',g).forEach(x=>x.setAttribute('aria-pressed',x===b));cb(k)};g.append(b)});return g};
 let mode='one',tcase=0;
 const caseSeg=seg([[0,'Thường'],[1,'HOA']],k=>{tcase=k;draw()});
+qa('button',caseSeg).forEach((b,i)=>{b.innerHTML=i?'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18 6.5 7l4 11M4 14.5h5"/><path d="M13.5 7v11M13.5 7h3a2.6 2.6 0 0 1 0 5.2h-3M13.5 12.2h3.6a2.9 2.9 0 0 1 0 5.8h-3.6"/></svg>':'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.6" cy="14" r="3.1"/><path d="M9.7 10.9v6.2"/><path d="M14.3 6v11.1"/><circle cx="17.4" cy="14" r="3.1"/></svg>';b.title=i?'Chữ HOA':'Chữ thường';b.setAttribute('aria-label',b.title)});
 const modeSeg=seg([['one','Từng chữ'],['all','Bảng tổng']],k=>{mode=k;apply()});
 const undo=qa('button.ib',ctl).filter(b=>b!==$('caseLinkBtn'));
-const view=menu('Hiển thị',['ghostChk','gridChk','colorChk'].map(id=>$(id).closest('label')));
+const view=(()=>{const g=mk('div','vgrp');g.id='viewIcons';
+  const defs=[['ghostChk','Hiện bản gốc','<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>'],['gridChk','Hiện lưới ô','<path d="M4 4h16v16H4zM4 12h16M12 4v16"/>'],['colorChk','Tô màu bộ dấu','<path d="M12 3s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.2 12 3 12 3z"/>']];
+  const syncs=[];
+  defs.forEach(([id,t,pth])=>{const inp=$(id),lab=inp.closest('label');lab.hidden=true;g.append(lab);
+    const b=mk('button','ib vt','<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+pth+'</svg>');b.type='button';b.title=t;b.setAttribute('aria-label',t);
+    const sync=()=>b.setAttribute('aria-pressed',String(inp.checked));syncs.push(sync);
+    b.onclick=()=>{inp.click();sync()};inp.addEventListener('change',sync);sync();g.append(b)});
+  setInterval(()=>syncs.forEach(f=>f()),500);return g})();
 const warn=mk('button','ib','');warn.id='warnChip';warn.type='button';warn.hidden=true;warn.onclick=()=>$('scanBtn').click();
-bar.append(chipsEl,caseSeg,$('caseLinkBtn'),modeSeg,...undo,view,warn);
+bar.append(chipsEl,caseSeg,$('caseLinkBtn'),...undo,view,warn);
 $('scanBtn').hidden=true; ctl.hidden=true;
 $('caseLinkBtn').title='Liên kết chữ HOA ↔ chữ thường (chỉnh một bên, bên kia theo)';$('caseLinkBtn').setAttribute('aria-label','Liên kết HOA ↔ thường');
 new MutationObserver(()=>{if(chipsEl._g)return;chipsEl._g=1;qa('[data-fam]',chipsEl).forEach(b=>{b.textContent=b.dataset.fam});chipsEl._g=0}).observe(chipsEl,{childList:true});
 qa('[data-fam]',chipsEl).forEach(b=>b.textContent=b.dataset.fam);
 
-const tab=mk('div','');tab.id='btab';tab.hidden=true;$('cards').after(tab);
+const tab=mk('div','');tab.id='btab';tab.classList.add('panel');tab.hidden=true;$('cards').after(tab);
 const side=q('.ctcol',mark), extra=mk('div','');extra.hidden=true;
-extra.innerHTML='<div class="panel" id="legend"><h2 class="sm">Chú giải</h2><ul><li><span class="lg" style="border-color:#e0702a;background:#fdeedd"></span>Lệch liên kết</li><li><span class="lg" style="border-color:var(--accent)"></span>Đang chọn</li></ul></div><div class="panel" id="offList" hidden></div>';
-$('panel').after(extra);
+extra.innerHTML='<div class="panel" id="offList" hidden></div>';
+{const rb=mk('div','panel');rb.id='rightBlock';$('panel').before(rb);rb.append(bar,$('panel'));rb.after(extra)}
 
 let data={},order=[],tones=[],full=false,building=false,timer=0;
 const famBtns=()=>qa('[data-fam]',chipsEl);
@@ -13538,7 +14156,7 @@ async function fullBuild(){
   draw();
 }
 function draw(){
-  const off=[];let h='<span></span>'+tones.map(t=>`<span class="bh">${t.label}</span>`).join('');
+  const off=[];let h='<button type="button" class="ib qi" style="justify-self:center;align-self:center" aria-label="Chú giải" data-qtip="Chú giải\nViền cam: chữ lệch liên kết\nViền xanh: chữ đang chọn">?</button>'+tones.map(t=>`<span class="bh">${t.label}</span>`).join('');
   const cf=curFam(), sc=q('#cards .card[aria-pressed="true"]'), st=sc&&sc.dataset.tone, su=sc&&+sc.dataset.up;
   order.forEach(f=>{const lab=tcase?f.toUpperCase():f;
     h+=`<button type="button" class="bl" data-f="${f}">${lab}</button>`;
@@ -13547,6 +14165,9 @@ function draw(){
       if(c.off)off.push({f,c,u:tcase});
       h+=`<div class="card${c.off?' off':''}" tabindex="0" role="button" data-f="${f}" data-t="${t.tone}" aria-label="${c.ch}" aria-pressed="${f===cf&&t.tone===st&&su===tcase}">${c.svg}</div>`})});
   tab.innerHTML=h;
+  (()=>{const sv=[...tab.querySelectorAll('svg')],bx=[];let W=0,B=1e9,E=-1e9;
+    for(const s of sv){const v=(s.getAttribute('viewBox')||'').trim().split(/\s+/).map(Number);if(v.length<4||v.some(isNaN))continue;bx.push([s,v]);W=Math.max(W,v[2]);B=Math.min(B,v[1]);E=Math.max(E,v[1]+v[3])}
+    for(const [s,v] of bx){s.setAttribute('viewBox',[v[0]+v[2]/2-W/2,B,W,E-B].join(' '));s.setAttribute('preserveAspectRatio','xMidYMid meet')}})();
   const all=order.reduce((n,f)=>n+[0,1].reduce((m,u)=>m+Object.values(data[f][u]).filter(c=>c.off).length,0),0);
   warn.hidden=!all;warn.textContent=all+' chữ lệch liên kết';
   const ol=$('offList');ol.hidden=!off.length;
@@ -13561,8 +14182,38 @@ tab.addEventListener('click',e=>{const c=e.target.closest('.card'),l=e.target.cl
   if(c)pick(c.dataset.f,c.dataset.t,tcase);else if(l){const b=famBtns().find(x=>x.dataset.fam===l.dataset.f);if(b)b.click()}});
 tab.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.card')){e.preventDefault();e.target.click()}});
 $('offList').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(!b)return;const o=$('offList')._o[+b.dataset.i];if(o)pick(o.f,o.c.tone,o.u)});
-function apply(){const all=mode==='all';$('cards').hidden=all;tab.hidden=!all;extra.hidden=!all;caseSeg.hidden=!all;if(all){fullBuild()}}
+const mq=matchMedia('(max-width:980px)');let foldSet=false;
+function apply(){const all=mode==='all';mark.classList.toggle('mk-all',all);$('cards').hidden=all&&!mq.matches;tab.hidden=!all;extra.hidden=!all;caseSeg.hidden=!all;
+  $('cards').classList.toggle('fold',mq.matches);if(!mq.matches)$('cards').classList.remove('hid');
+  if(all){fullBuild()}}
 apply();
+(mq.addEventListener?mq.addEventListener('change',apply):mq.addListener(apply));
+{const t=$('cards'),DUR=320,reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;let busy=false;
+  const lab=f=>{const b=$('cardsFold');if(!b)return;const n=f?'Hiện bộ chữ':'Ẩn lên';b.title=n;b.setAttribute('aria-label',n);b.setAttribute('aria-expanded',String(!f))};
+  const H=()=>t.getBoundingClientRect().height;
+  const run=(from,to,done)=>{t.style.height=from+'px';t.classList.add('anim');void t.offsetHeight;
+    t.style.transition='height '+DUR+'ms cubic-bezier(.2,.7,.2,1)';t.style.height=to+'px';
+    let fin=false;const end=()=>{if(fin)return;fin=true;t.style.transition='';t.style.height='';t.classList.remove('anim','fading');busy=false;done&&done()};
+    t.addEventListener('transitionend',e=>{if(e.target===t&&e.propertyName==='height')end()});setTimeout(end,DUR+80)};
+  t.addEventListener('click',e=>{const b=e.target.closest('#cardsFold');if(!b)return;e.stopPropagation();foldSet=true;if(busy)return;busy=true;
+    const folding=!t.classList.contains('hid');lab(folding);
+    if(reduce){t.classList.toggle('hid',folding);busy=false;return}
+    const h0=H();
+    if(folding){t.classList.add('hid');const h1=H();t.classList.remove('hid');t.classList.add('fading');run(h0,h1,()=>{t.classList.add('hid');lab(true)})}
+    else{t.classList.remove('hid');const h1=H();t.classList.add('fading');run(h0,h1);requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.remove('fading')))}
+  },true)}
+/* màn hình hẹp + Bảng tổng: cuộn tới bộ chữ nào thì chọn bộ đó, thẻ dính phía trên chỉ hiện bộ đang chọn */
+let syncing=0,rafS=0;
+function followScroll(){rafS=0;if(mode!=='all'||!mq.matches||building||tab.hidden)return;
+  const cd=$('cards').getBoundingClientRect(),line=cd.bottom+6;let best=null;
+  for(const l of qa('.bl',tab)){if(l.getBoundingClientRect().bottom<=line+40)best=l;else break}
+  if(!best)best=q('.bl',tab);
+  if(best&&best.dataset.f!==curFam()){syncing=Date.now();const b=famBtns().find(x=>x.dataset.fam===best.dataset.f);if(b)b.click()}}
+addEventListener('scroll',()=>{if(!rafS)rafS=requestAnimationFrame(followScroll)},{passive:true});
+chipsEl.addEventListener('click',e=>{const b=e.target.closest('[data-fam]');if(!b||mode!=='all'||!mq.matches||Date.now()-syncing<300)return;
+  setTimeout(()=>{const l=qa('.bl',tab).find(x=>x.dataset.f===b.dataset.fam);if(!l)return;
+    const top=l.getBoundingClientRect().top+scrollY-$('cards').getBoundingClientRect().height-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--hh'))||0)-12;
+    syncing=Date.now();scrollTo({top,behavior:'smooth'})},50)});
 /* cập nhật hàng đang chọn khi chỉnh dấu */
 new MutationObserver(()=>{if(building)return;const f=curFam();if(f&&full){data[f]=readRow();if(mode==='all')draw();else{clearTimeout(timer);timer=setTimeout(draw,300)}}}).observe($('cards'),{childList:true});
 function sched(){full=false;clearTimeout(timer);timer=setTimeout(()=>{if(!qa('#s-mark').length)return;fullBuild()},900)}
@@ -13630,7 +14281,7 @@ function sched(){full=false;clearTimeout(timer);timer=setTimeout(()=>{if(!qa('#s
 <script>
 /* Tay kéo độ cao giữa các khối xếp dọc trong cùng một cột; bấm đúp để về mặc định */
 (()=>{
-  const KEY='viethoa:rows',MINH=120;let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+  const KEY='viethoa:rows',MINH=120;let saved={};try{localStorage.removeItem(KEY)}catch(e){}
   for(const k of Object.keys(saved))if(k.indexOf('s-out-r:')===0||k.indexOf('s-check')===0)delete saved[k];
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(saved))}catch(e){}};
   const $=id=>document.getElementById(id);
@@ -13638,7 +14289,7 @@ function sched(){full=false;clearTimeout(timer);timer=setTimeout(()=>{if(!qa('#s
   const conts=[['s-gen-l','#s-gen>.pvcol'],['s-gen-r','#s-gen>.ctcol'],['kcolR','.kcolR'],['s-kern','#s-kern'],['s-mark-r','#s-mark>.ctcol']]
     .map(([k,sel])=>({k,el:document.querySelector(sel)})).filter(c=>c.el);
   const vis=e=>e.offsetParent!==null&&e.getBoundingClientRect().height>20;
-  const lock=(e,h)=>{e.style.height=h+'px';e.style.flex='none';e.style.minHeight='0';e.style.overflow='auto'};
+  const lock=(e,h)=>{};
   const unlock=e=>['height','flex','minHeight','overflow'].forEach(p=>e.style[p]='');
   const mkHandle=(host,onDown)=>{const h=document.createElement('div');h.className='rszh';h.setAttribute('role','separator');h.setAttribute('aria-orientation','horizontal');h.title='Kéo để đổi độ cao · bấm đúp để về mặc định';host.append(h);h._host=host;return h};
   function drag(h,getStart,apply,reset,after){
@@ -13653,7 +14304,7 @@ function sched(){full=false;clearTimeout(timer);timer=setTimeout(()=>{if(!qa('#s
   }
   const all=[];
   for(const c of conts){
-    const host=c.el;if(getComputedStyle(host).position==='static'){host.style.position='relative';host.style.top='auto'}
+    const host=c.el;if(c.k!=='s-gen-l'&&getComputedStyle(host).position==='static'){host.style.position='relative';host.style.top='auto'}
     const pool=[];c.pool=pool;
     const blocks=()=>[...host.children].filter(e=>e.matches(BLK)&&vis(e));
     const key=(i)=>c.k+':'+i;
@@ -13806,6 +14457,10 @@ mo.observe(w,{attributes:true,attributeFilter:['hidden']});
   ic('bigger','<path d="M12 5v14M5 12h14"/>','Phóng to');
   ic('flipH',FLIP,'Lật ngang');
   ic('flipV','<g transform="rotate(90 12 12)">'+FLIP+'</g>','Lật dọc');
+  ic('handBtn','<path d="M5 9l-3 3 3 3M9 5l3-3 3 3M15 19l-3 3-3-3M19 9l3 3-3 3M2 12h20M12 2v20"/>','Công cụ dời khung nhìn (kéo để di chuyển)');
+  ic('zOutBtn','<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6"/>','Thu nhỏ khung nhìn');
+  ic('zInBtn','<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5M8 11h6M11 8v6"/>','Phóng to khung nhìn');
+  ic('fitBtn','<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>','Vừa khung (đặt lại khung nhìn)');
 
   /* ---- Menu trượt cho mọi nhóm nút chọn một ---- */
   const SEL='.seg,#familyChips',done=new WeakSet();
@@ -13912,6 +14567,120 @@ mo.observe(w,{attributes:true,attributeFilter:['hidden']});
       t.classList.remove('fold');const h1=H();t.classList.add('fading');
       run(h0,h1);requestAnimationFrame(()=>requestAnimationFrame(()=>t.classList.remove('fading')));
     }})})();
+</script>
+<script id="covMoreJs">
+(()=>{
+  const cov=document.getElementById('coverage');if(!cov)return;
+  function place(){
+    const b=cov.querySelector('#covMore');if(!b||!cov.offsetParent)return;
+    b.style.top='0px';b.style.gridColumn='';b.style.justifySelf='end';b.style.alignSelf='end';b.style.marginTop='';
+    const cs=getComputedStyle(cov),tr=cs.gridTemplateColumns.split(' ').map(parseFloat).filter(x=>x>0),cols=tr.length,
+      n=cov.querySelectorAll('.tile').length,rem=cols?n%cols:0,gap=parseFloat(cs.columnGap)||6;
+    if(cols){
+      const need=Math.ceil((b.offsetWidth+gap)/(tr[0]+gap));
+      if(rem===0||cols-rem<need){b.style.gridColumn='1 / -1';b.style.marginTop='8px'}
+      else b.style.gridColumn=(cols-need+1)+' / '+(cols+1);
+    }
+    const tiles=cov.querySelectorAll('.tile'),last=tiles[tiles.length-1],sv=last&&last.querySelector('svg');
+    if(!sv||!sv.getScreenCTM())return;
+    const pt=sv.createSVGPoint();pt.x=0;pt.y=0;const base=pt.matrixTransform(sv.getScreenCTM()).y;
+    const m=document.createElement('i');m.style.cssText='display:inline-block;width:0;height:0';b.appendChild(m);
+    const bb=m.getBoundingClientRect().bottom;m.remove();
+    if(isFinite(base-bb)&&Math.abs(base-bb)<60)b.style.top=(base-bb)+'px';
+  }
+  function ensure(){
+    if(!cov.querySelector('.tile'))return;
+    if(!cov.querySelector('#covMore')){
+      const b=document.createElement('button');b.type='button';b.id='covMore';b.textContent='Xem toàn bộ glyph';
+      b.title='Mở tab Glyph để xem mọi glyph của font';
+      b.addEventListener('click',()=>{const t=document.querySelector('nav button[data-step="glyph"]');if(t)t.click()});
+      cov.appendChild(b);
+    }
+    place();
+  }
+  new MutationObserver(ensure).observe(cov,{childList:true});
+  if(window.ResizeObserver)new ResizeObserver(place).observe(cov);else addEventListener('resize',place);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(place);
+  ensure();
+})();
+</script>
+<script id="qtipJS">
+// Tooltip chung cho mọi phần tử có data-qtip (rê chuột / focus bàn phím; cảm ứng: chạm nút ⓘ/?)
+(function(){
+  const pop=document.createElement('div');pop.id='qtipPop';pop.setAttribute('role','tooltip');document.body.append(pop);
+  let cur=null;
+  const find=t=>t&&t.closest?t.closest('[data-qtip]'):null;
+  const show=el=>{cur=el;pop.textContent=el.dataset.qtip;pop.classList.add('on');
+    const r=el.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight;
+    const x=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2));
+    let y=r.bottom+8;if(y+h>innerHeight-8)y=Math.max(8,r.top-h-8);
+    pop.style.left=x+'px';pop.style.top=y+'px'};
+  const hide=()=>{cur=null;pop.classList.remove('on')};
+  document.addEventListener('mouseover',e=>{
+    if(cur&&!document.contains(cur))hide();
+    const el=find(e.target);
+    if(el){if(el!==cur||!pop.classList.contains('on'))show(el)}else if(cur)hide()});
+  document.addEventListener('focusin',e=>{const el=find(e.target);if(el)show(el)});
+  document.addEventListener('focusout',hide);
+  document.addEventListener('scroll',hide,true);
+  document.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse')return;
+    const el=find(e.target);
+    if(el&&el.classList.contains('qi')){cur===el&&pop.classList.contains('on')?hide():show(el)}else hide()});
+})();
+</script>
+
+<script id="pinAutoFold">
+/* Khối ghim (sticky) có nút thu gọn: cuộn về vị trí gốc mà đang thu → tự mở; cuộn xuống (khối bị ghim lại) → tự thu lại,
+   nhưng chỉ khi chính code đã mở nó. Khối do người dùng bấm mở/thu thì giữ nguyên ý người dùng. */
+(()=>{
+  const $=id=>document.getElementById(id);
+  // phần tử thật sự bị ghim có thể là chính khối hoặc một khối bao ngoài (vd #exWrap): lấy tổ tiên sticky gần nhất
+  const up=e0=>{for(let e=e0;e&&e!==document.body;e=e.parentElement)if(getComputedStyle(e).position==='sticky')return e;return e0};
+  const B=[
+    {id:'genFold',  el:()=>up(document.querySelector('#s-gen>.pvcol')),            folded:()=>{const e=document.querySelector('#s-gen>.pvcol');return !!e&&e.classList.contains('fold')}},
+    {id:'cardsFold',el:()=>{const c=$('cards');return c&&up(c.closest('.pvcol'))},   folded:()=>{const c=$('cards');return !!c&&c.classList.contains('hid')}, anim:()=>$('cards')},
+    {id:'exFold',   el:()=>up($('exTop')), anim:()=>$('exTop'),                  folded:()=>{const e=$('exTop');return !!e&&e.classList.contains('fold')}}
+  ];
+  B.forEach(b=>{b.auto=false;b.codeFolded=false;b.pinFolded=false});
+  let prog=false;
+  // người dùng bấm nút → ghi nhớ ý họ (nút có thể bị dựng lại nên nghe ở document, pha capture)
+  document.addEventListener('click',e=>{
+    if(prog)return;const t=e.target.closest&&e.target.closest('#genFold,#cardsFold,#exFold');if(!t)return;
+    const b=B.find(x=>x.id===t.id);if(!b)return;
+    const folding=!b.folded();               // trước khi bấm đang mở → bấm là thu, và ngược lại
+    b.auto=false;
+    // thu khi khối đang bị ghim → về vị trí gốc vẫn tự mở; thu ngay tại vị trí gốc → tôn trọng, đợi tới khi bị ghim lần nữa
+    b.codeFolded=false;b.pinFolded=folding&&stuckNow(b)&&scrollY>8;   // chỉ tự mở lại khi khối bị thu lúc đang ghim thật sự (đã cuộn) hoặc do code tự thu; người dùng tự thu ở vị trí gốc thì giữ nguyên
+  },true);
+  const stuckNow=b=>{const el=b.el();if(!el)return false;const cs=getComputedStyle(el);if(cs.position!=='sticky')return false;
+    const top=parseFloat(cs.top);return isFinite(top)&&el.getBoundingClientRect().top<=top+1};
+  const busy=b=>{const e=b.el(),a=b.anim?b.anim():e;return [e,a].some(x=>x&&(x.classList.contains('fading')||x.classList.contains('anim')))};
+  let raf=0,again=0;
+  function tick(){
+    raf=0;let retry=false;
+    for(const b of B){
+      const el=b.el(),btn=$(b.id);
+      if(!el||!btn||!btn.getClientRects().length||!el.getClientRects().length)continue;
+      const cs=getComputedStyle(el);if(cs.position!=='sticky')continue;
+      const top=parseFloat(cs.top);if(!isFinite(top))continue;
+      const r=el.getBoundingClientRect().top,atOrigin=r>top+4,stuck=r<=top+1,folded=b.folded();
+      if(stuck&&scrollY>8&&folded)b.pinFolded=true;
+      if(folded&&atOrigin&&(b.codeFolded||b.pinFolded)){
+        if(busy(b)){retry=true;continue}
+        prog=true;try{btn.click()}finally{prog=false}
+        b.auto=!b.folded();b.codeFolded=false;b.pinFolded=false;   // chỉ coi là "code mở" nếu thật sự đã mở
+      }else if(!folded&&stuck&&b.auto){
+        if(busy(b)){retry=true;continue}
+        b.auto=false;prog=true;try{btn.click()}finally{prog=false}
+        b.codeFolded=true;
+      }
+    }
+    if(retry&&!again)again=setTimeout(()=>{again=0;sched()},360);
+  }
+  const sched=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+  addEventListener('scroll',sched,{passive:true});addEventListener('resize',sched);
+})();
 </script>
 </body>
 </html>
