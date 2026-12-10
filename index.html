@@ -1667,6 +1667,13 @@ html body button.ib.qi .icon,
 html body #s-mark #panel .mp-ai .icon,
 html body #s-mark #panel button.ib.mp-tg:not(:has(span)) .icon{width:18px!important;height:18px!important}
 </style>
+<style id="fillHoverFix">
+/* Nút xanh đặc (.fill, .fix "Dựng lại", #fixAll): rê chuột = xanh đậm, chữ/icon trắng. Trước đây luật button.ib:not(.fill):hover
+   (ưu tiên cao hơn) đổi nền nút .fix sang gần trắng trong khi chữ vẫn trắng nên không đọc được. */
+html body :is(button.fill,.btn.fill,button.fix,#fixAll):hover:not(:disabled){background:color-mix(in srgb,var(--accent) 82%,#000)!important;border-color:color-mix(in srgb,var(--accent) 82%,#000)!important;color:#fff!important;filter:none!important}
+html body :is(button.fill,.btn.fill,button.fix,#fixAll):active:not(:disabled){background:color-mix(in srgb,var(--accent) 68%,#000)!important;border-color:color-mix(in srgb,var(--accent) 68%,#000)!important;color:#fff!important}
+html body #s-mark #panel .mp-mode{display:inline-flex;gap:2px;margin-right:auto}
+</style>
 <style id="cardIconCss">
 html body #s-mark #cards .caserow .card button.fix.ib{width:36px;min-width:36px;height:36px;min-height:36px;padding:0;justify-self:center;border-radius:50%!important}
 html body #s-mark #cards .caserow .card button.fix.ib .icon{width:20px!important;height:20px!important;margin:0}
@@ -1792,7 +1799,7 @@ html body #stackPanel #stkScanBtn{flex:none}
     </div><div class="ctcol">
     <div class="chips" id="familyChips"></div>
     <div class="chips" style="margin:10px 0">
-      <button id="caseLinkBtn" type="button" class="ib" aria-pressed="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.7 5.7l1.5-1.5"/></svg><span>Liên kết HOA ↔ thường</span></button><button id="fixAll" type="button" hidden></button>
+      <button id="fixAll" type="button" hidden></button>
       <button id="markUndo" type="button" class="ib" title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3"/></svg></button><button id="markRedo" type="button" class="ib" title="Làm lại (Ctrl+Shift+Z)" aria-label="Làm lại" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5M20 9H10a6 6 0 000 12h3"/></svg></button>
       <button id="scanBtn" type="button">Kiểm tra liên kết</button>
       <label class="check"><input id="ghostChk" type="checkbox" checked>Hiện bản gốc</label>
@@ -11009,7 +11016,7 @@ const ROLES = {
 };
 
 
-const core = { font: null, sigRole: new Map(), cache: new Map(), issues: [] };
+const core = { font: null, sigRole: new Map(), cache: new Map(), groups: new Map(), issues: [] };
 
 const gidOf = ch => core.font.cmap.get(ch.codePointAt(0));
 const glyphOf = ch => readGlyph(core.font, gidOf(ch));
@@ -11044,9 +11051,40 @@ function sigOf(set) {
   return set.map(c => snapPts(c).map(p => (p[0] - mx) + ',' + (p[1] - my)).sort().join(' ')).sort().join('|');
 }
 
+// ---- So khớp gần đúng (font nét cong): dấu cùng hình nhưng lệch 1-2 đơn vị vì làm tròn vẫn được nhận ----
+const TOL_FUZZY = () => Math.max(3, Math.round(BLOCK * 0.3));
+const rawNorm = pieces => pieces.map(c => c.pts.map(p => [p[0], p[1]]));
+function fuzzyDev(A, B) {              // độ lệch lớn nhất sau khi căn theo độ dời trung vị; null nếu khác cấu trúc
+  if (A.length !== B.length) return null;
+  const dx = [], dy = [];
+  for (let i = 0; i < A.length; i++) {
+    if (A[i].length !== B[i].length) return null;
+    for (let j = 0; j < A[i].length; j++) { dx.push(A[i][j][0] - B[i][j][0]); dy.push(A[i][j][1] - B[i][j][1]); }
+  }
+  const med = a => { const s = a.slice().sort((p, q) => p - q); return s[s.length >> 1]; };
+  const mx = med(dx), my = med(dy);
+  let m = 0;
+  for (let i = 0; i < dx.length; i++) m = Math.max(m, Math.abs(dx[i] - mx), Math.abs(dy[i] - my));
+  return m;
+}
+const pieceOrder = set => set.slice().sort((a, b) => a.pts.length - b.pts.length || snapKey(a).localeCompare(snapKey(b)));
+/** Tìm vai trò gần nhất trong các dấu mẫu; chỉ nhận khi đủ gần và không nhập nhằng giữa hai vai trò. */
+function fuzzyRole(pieces) {
+  if (PIXEL || !core.shapes || !core.shapes.length) return null;
+  const A = rawNorm(pieceOrder(pieces)), tol = TOL_FUZZY(), best = {};
+  for (const sh of core.shapes) {
+    const d = fuzzyDev(A, sh.norm);
+    if (d !== null && (best[sh.role] === undefined || d < best[sh.role].d)) best[sh.role] = { d, sig: sh.sig };
+  }
+  const list = Object.entries(best).sort((p, q) => p[1].d - q[1].d);
+  if (!list.length || list[0][1].d > tol) return null;
+  if (list[1] && list[1][1].d <= tol) return null;            // hai vai trò cùng gần: không đoán
+  return { role: list[0][0], sig: list[0][1].sig };
+}
+
 function loadFont(buffer) {
   core.font = readTtf(buffer);
-  core.cache.clear(); core.sigRole.clear(); core.issues = [];
+  core.cache.clear(); core.groups.clear(); core.sigRole.clear(); core.issues = []; core.shapes = [];
   for (const [role, def] of Object.entries(ROLES)) {
     for (const ch of def.refs) {
       if (gidOf(ch) === undefined || gidOf(ch.normalize('NFD')[0]) === undefined) { core.issues.push(`Thiếu ký tự mẫu ${ch}`); continue; }
@@ -11055,6 +11093,7 @@ function loadFont(buffer) {
       const sig = sigOf(sets[0]), prev = core.sigRole.get(sig);
       if (prev && prev !== role) core.issues.push(`${ch}: hình dấu trùng với "${ROLES[prev].label}"`);
       else core.sigRole.set(sig, role);
+      core.shapes.push({ role, sig, norm: rawNorm(pieceOrder(sets[0])) });
     }
   }
 }
@@ -11065,8 +11104,11 @@ function analyse(ch) {
   const glyph = glyphOf(ch);
   const res = { glyph, mark: null, tone: null, dot: null, unknown: [], sets: [] };
   for (const pieces of clustersOf(extras(ch, glyph))) {
-    const role = core.sigRole.get(sigOf(pieces)) || null, kind = role && ROLES[role].kind;
+    let role = core.sigRole.get(sigOf(pieces)) || null, sig = null;
+    if (!role) { const fz = fuzzyRole(pieces); if (fz) { role = fz.role; sig = fz.sig; } }   // lệch làm tròn 1-2 đơn vị
+    const kind = role && ROLES[role].kind;
     const set = { role, pieces };
+    if (sig) set.sig = sig;      // lấy chữ ký của dấu mẫu để các chữ cùng hình vẫn gom chung nhóm
     res.sets.push(set);
     if (kind === 'mark' && !res.mark) res.mark = set;
     else if (kind === 'tone' && !res.tone) res.tone = set;
@@ -11086,54 +11128,81 @@ function moveSet(pieces, dx, dy) {
   }));
 }
 
-// ---- Số liệu chỉnh (đơn vị: ô). adjustments[họ chữ] = { mark:{x,y,cluster}, tones:{grave:{x,y},...}, dot:{x,y} } ----
+// ---- Số liệu chỉnh (đơn vị: ô). adjustments[họ chữ] = { mark:{x,y}, tones:{grave:{x,y},...}, dot:{x,y} }. HOA và thường độc lập. ----
 const adjustments = {};
 const zero = () => ({ x: 0, y: 0 });
 const whole = v => Math.round(Number(v) || 0);
 const half = v => Math.round((Number(v) || 0) * 2) / 2;   // nấc 0,5 ô cho X/Y
 
 function adjOf(fam) {
-  if (!adjustments[fam]) {
-    const m = analyse(fam).mark;
-    adjustments[fam] = { mark: { ...zero(), cluster: !(m && m.role === 'horn') }, tones: {}, dot: zero(), linkBase: true, dotLink: true };
-  }
+  if (!adjustments[fam]) adjustments[fam] = { mark: zero(), tones: {}, dot: zero() };
   return adjustments[fam];
 }
 
-// ---- Dấu kép (mũ/trăng + dấu thanh: ế ố ẳ…): mỗi glyph có số liệu riêng, nối với các glyph cùng bộ qua 2 công tắc ----
-// comboAdj[glyph] = { x, y, letters: nối với chữ khác cùng bộ (ế ố ấ), case: nối với HOA/thường (Ẳ ẳ) }
+// ---- Dấu kép (mũ/trăng + dấu thanh: ế ố ẳ…) ----
+// Nhóm = cùng loại dấu VÀ cùng hình thật (so bằng sigOf). Hoa/thường dùng chung bộ dấu (cùng hình) thì chung nhóm,
+// khác hình thì tự tách. Mỗi nhóm có MỘT ô số liệu: comboAdj[chữ đại diện] = { x, y } (đại diện = chữ đầu nhóm, thường trước).
 const comboAdj = {};
+let comboLegacy = null;   // số liệu cũ theo từng glyph (file v1/v2): gom vào nhóm khi nhóm được tạo
 const TONE_MARKS = TONES.map(t => t.mark).filter(Boolean);
 const famOfGlyph = ch => [...ch.normalize('NFD')].filter(c => !TONE_MARKS.includes(c)).join('').normalize('NFC');
 const isUpper = ch => ch !== ch.toLowerCase();
-const comboKey = ch => { const a = analyse(ch); return a.mark && a.tone ? a.mark.role + '+' + a.tone.role : null; };
-const comboEntry = ch => comboAdj[ch] || (comboAdj[ch] = { x: 0, y: 0, letters: true, case: true });
-
-/** Các glyph khác đang nối với ch (cùng bộ mũ/trăng + dấu thanh, cả hai phía đều bật công tắc tương ứng). */
-function comboPeers(ch) {
+/** Khoá nhóm dấu kép của glyph (null nếu không phải dấu kép mũ/trăng + thanh). */
+function comboKey(ch) {
+  const a = analyse(ch);
+  if (a.ckey === undefined) a.ckey = a.mark && a.tone && a.mark.role !== 'horn' ? `${a.mark.role}+${a.tone.role}|${a.mark.sig || sigOf(a.mark.pieces)}|${a.tone.sig || sigOf(a.tone.pieces)}` : null;
+  return a.ckey;
+}
+/** Mọi glyph cùng nhóm với ch (gồm cả ch), theo thứ tự: thường trước, rồi họ chữ, rồi dấu thanh. */
+function comboGroup(ch) {
   const key = comboKey(ch);
   if (!key) return [];
-  const e = comboEntry(ch), fam = famOfGlyph(ch).toLowerCase(), up = isUpper(ch), out = [];
-  for (const upper of [false, true]) for (const f of FAMILIES) for (const t of TONES) {
-    const g = glyphChar(upper ? f.toUpperCase() : f, t);
-    if (g === ch || gidOf(g) === undefined || comboKey(g) !== key) continue;
-    const ge = comboEntry(g), sameFam = famOfGlyph(g).toLowerCase() === fam, sameCase = isUpper(g) === up;
-    if ((sameFam || (e.letters && ge.letters)) && (sameCase || (e.case && ge.case))) out.push(g);
+  let g = core.groups.get(key);
+  if (!g) { g = allChars().filter(x => readable(x) && comboKey(x) === key); core.groups.set(key, g); }
+  return g;
+}
+const comboRep = ch => comboGroup(ch)[0] || ch;
+const comboPeers = ch => comboGroup(ch).filter(g => g !== ch);
+/** Ô số liệu chung của nhóm chứa ch (tạo khi cần, lấy lại số cũ nếu có). */
+function comboEntry(ch) {
+  const rep = comboRep(ch);
+  if (!comboAdj[rep]) {
+    const group = comboGroup(ch), count = new Map();
+    let found = group.find(g => comboAdj[g]);          // nhóm đổi đại diện (vd đổi font): dùng ô cũ của một chữ trong nhóm
+    if (found) comboAdj[rep] = { x: half(comboAdj[found].x), y: half(comboAdj[found].y) };
+    else {
+      if (comboLegacy) for (const g of group) { const v = comboLegacy[g]; if (v) { const k = half(v.x) + ',' + half(v.y); count.set(k, (count.get(k) || 0) + 1); } }
+      const [x, y] = count.size ? [...count].sort((p, q) => q[1] - p[1])[0][0].split(',').map(Number) : [0, 0];
+      comboAdj[rep] = { x, y };
+    }
   }
-  return out;
+  return comboAdj[rep];
 }
+function setCombo(ch, axis, value) { comboEntry(ch)[axis] = value; }
+/** Tạo sẵn ô cho mọi nhóm (để lưu/hoàn tác thấy đủ số liệu). */
+function materialize() { if (core.font) for (const ch of allChars()) if (readable(ch) && comboKey(ch)) comboEntry(ch); }
 
-/** Ghi giá trị cho ch và đẩy sang mọi glyph đang nối với nó. */
-function setCombo(ch, axis, value) {
-  comboEntry(ch)[axis] = value;
-  for (const g of comboPeers(ch)) comboEntry(g)[axis] = value;
+// ---- Chỉnh riêng một chữ: cộng thêm lên vị trí theo liên kết, không cắt liên kết. ownAdj[glyph] = { mark, tone, dot } ----
+const ownAdj = {};
+const OWN_KINDS = ['mark', 'tone', 'dot'];
+function ownOf(ch, kind, create) {
+  const o = ownAdj[ch] || (create ? (ownAdj[ch] = {}) : null);
+  if (!o) return zero();
+  return o[kind] || (create ? (o[kind] = zero()) : zero());
 }
+const ownRef = (ch, kind) => ({ obj: ownOf(ch, kind, true), set: (k, v) => { ownOf(ch, kind, true)[k] = v; }, own: true });
+const hasOwn = ch => !!ownAdj[ch] && OWN_KINDS.some(k => { const v = ownAdj[ch][k]; return v && (v.x || v.y); });
+function clearOwn(ch) { delete ownAdj[ch]; }
+/** Gọn dữ liệu: bỏ các lớp riêng bằng 0. */
+function pruneOwn() { for (const ch of Object.keys(ownAdj)) { for (const k of OWN_KINDS) { const v = ownAdj[ch][k]; if (v && !v.x && !v.y) delete ownAdj[ch][k]; } if (!Object.keys(ownAdj[ch]).length) delete ownAdj[ch]; } }
+const ownText = ch => OWN_KINDS.map(k => { const v = ownAdj[ch] && ownAdj[ch][k]; return v && (v.x || v.y) ? `${{ mark: 'mũ', tone: 'thanh', dot: 'nặng' }[k]} ${v.x > 0 ? '+' : ''}${v.x}, ${v.y > 0 ? '+' : ''}${v.y}` : ''; }).filter(Boolean).join(' · ');
 
 // ---- Đặt lại số liệu chỉnh về 0 (giữ nguyên các công tắc liên kết) ----
 function zeroCombo(g) { if (gidOf(g) === undefined || !comboKey(g)) return; setCombo(g, 'x', 0); setCombo(g, 'y', 0); }
 /** Mọi số liệu đang hiện ở bảng chỉnh của glyph ch (bộ mũ/trăng, dấu thanh, dấu nặng). */
 function resetGlyph(ch, fam) {
   const a = analyse(ch), A = adjOf(fam);
+  clearOwn(ch);
   if (a.mark) { A.mark.x = 0; A.mark.y = 0; }
   if (a.tone) { const r = toneRef(ch, fam); if (r.combo) zeroCombo(ch); else { r.set('x', 0); r.set('y', 0); } }
   if (a.dot) { const r = dotRef(ch, fam); r.set('x', 0); r.set('y', 0); }
@@ -11143,21 +11212,21 @@ function resetFamily(f) {
   if (gidOf(f) === undefined) return;
   const A = adjOf(f);
   A.mark.x = 0; A.mark.y = 0; A.tones = {}; A.dot = zero();
-  for (const t of TONES) zeroCombo(glyphChar(f, t));
+  for (const t of TONES) { zeroCombo(glyphChar(f, t)); clearOwn(glyphChar(f, t)); }
 }
 function resetEverything() { for (const up of [false, true]) for (const f of FAMILIES) resetFamily(up ? f.toUpperCase() : f); }
 
-// ---- ơ / ư nối với o / u: dấu thanh và dấu nặng của ơ ư dùng chung số liệu với o u (ớ ↔ ó, ợ ↔ ọ…) khi bật linkBase ----
+// ---- ơ / ư nối với o / u: dấu thanh và dấu nặng của ơ ư dùng chung số liệu với o u (ớ ↔ ó, ợ ↔ ọ…), luôn bật ----
 const partnerOf = fam => { const m = analyse(fam).mark; return m && m.role === 'horn' ? fam.normalize('NFD')[0] : null; };
 
 /** Nơi lưu số liệu dịch dấu thanh của glyph ch: obj (đọc/ghi) và set(k, v) (ghi, có lan sang các glyph nối). */
 function toneRef(ch, fam, create = true) {
   const a = analyse(ch), A = adjOf(fam), pf = partnerOf(fam), role = a.tone.role;
-  if (a.mark && pf && A.linkBase) {
+  if (a.mark && pf) {
     const P = adjOf(pf), mk = () => P.tones[role] || (P.tones[role] = zero());
     return { obj: create ? mk() : (P.tones[role] || zero()), set: (k, v) => { mk()[k] = v; }, linked: pf };
   }
-  if (a.mark) return { obj: create ? comboEntry(ch) : (comboAdj[ch] || zero()), set: (k, v) => setCombo(ch, k, v), combo: true };
+  if (a.mark) return { obj: comboEntry(ch), set: (k, v) => setCombo(ch, k, v), combo: true };
   const mk = () => A.tones[role] || (A.tones[role] = zero());
   return { obj: create ? mk() : (A.tones[role] || zero()), set: (k, v) => { mk()[k] = v; } };
 }
@@ -11167,9 +11236,7 @@ function toneRef(ch, fam, create = true) {
 function dotPartner(fam) { const m = analyse(fam).mark; return m ? fam.normalize('NFD')[0] : null; }
 function dotRef(ch, fam) {
   const a = analyse(ch), A = adjOf(fam), pf = partnerOf(fam);
-  let linked = null;
-  if (a.mark && pf && A.linkBase) linked = pf;
-  else if (a.mark && !pf && A.dotLink !== false) linked = dotPartner(fam);
+  const linked = a.mark ? (pf || dotPartner(fam)) : null;
   const S = linked ? adjOf(linked) : A;
   return { obj: S.dot, set: (k, v) => { S.dot[k] = v; }, linked };
 }
@@ -11178,7 +11245,7 @@ function dotRef(ch, fam) {
  * Dựng glyph ch (họ chữ fam) sau khi chỉnh.
  * Trả về contours theo ĐÚNG thứ tự gốc, và cls: lớp của từng contour (base/mark/tone/dot/unknown).
  * Liên kết: mọi glyph cùng họ có cùng loại dấu đều dùng chung một số liệu chỉnh; dấu thanh đi theo
- * bộ mũ/trăng khi bật "đi theo cụm".
+ * bộ mũ/trăng (luôn bật).
  */
 function composeOwn(ch, fam) {
   const a = analyse(ch), A = adjOf(fam), moved = new Map(), cls = new Map();
@@ -11188,8 +11255,8 @@ function composeOwn(ch, fam) {
   };
   if (a.mark) put(a.mark, A.mark.x, A.mark.y, 'mark');
   if (a.tone) {
-    // dấu kép dùng số liệu riêng của glyph (nối qua comboAdj); dấu đơn dùng số liệu theo họ chữ
-    const t = toneRef(ch, fam, false).obj, f = a.mark && A.mark.cluster ? A.mark : zero();
+    // dấu kép: thanh đi theo mũ (số chung của nhóm cộng ở compose, sau khi căn khoảng cách chuẩn); dấu đơn: số theo họ chữ
+    const combo = a.mark && a.mark.role !== 'horn', t = combo ? zero() : toneRef(ch, fam, false).obj, f = a.mark ? A.mark : zero();
     put(a.tone, t.x + f.x, t.y + f.y, 'tone');
   }
   if (a.dot) { const d = dotRef(ch, fam).obj; put(a.dot, d.x, d.y, 'dot'); }
@@ -11248,7 +11315,7 @@ function buildTtf() {
 // ============================ GIAO DIỆN ============================
 // ---- Hoàn tác / làm lại: mỗi lần chỉnh xong (kéo xong, đổi số, bật công tắc) là một mốc; đổi số liên tục gộp thành một ----
 let hist = [], hi = -1, restoring = false, lastPush = 0;
-const snapNow = () => JSON.stringify({ a: adjustments, c: comboAdj, k: caseLink });
+const snapNow = () => JSON.stringify({ a: adjustments, c: comboAdj, o: ownAdj });
 function syncUndo() { const u = $('markUndo'), r = $('markRedo'); if (u) u.disabled = hi <= 0; if (r) r.disabled = hi >= hist.length - 1; }
 function resetHist() { hist = [snapNow()]; hi = 0; lastPush = 0; syncUndo(); }
 function pushHist() {
@@ -11266,18 +11333,21 @@ function restoreHist(i) {
   const d = JSON.parse(hist[i]);
   for (const k of Object.keys(adjustments)) delete adjustments[k];
   for (const k of Object.keys(comboAdj)) delete comboAdj[k];
-  Object.assign(adjustments, d.a); Object.assign(comboAdj, d.c); caseLink = d.k !== false;
+  for (const k of Object.keys(ownAdj)) delete ownAdj[k];
+  Object.assign(adjustments, d.a); Object.assign(comboAdj, d.c); Object.assign(ownAdj, d.o || {});
   hi = i; renderAll(); restoring = false; syncUndo(); App.changed();
 }
-const ui = { upper: false, family: 'ê', tone: 'grave', ghost: true, color: true, grid: true };
+const ui = { upper: false, family: 'ê', tone: 'grave', ghost: true, color: true, grid: true, own: false };   // own: đang ở chế độ "Riêng chữ này"
 const $ = id => document.getElementById(id);
 const famChar = () => (ui.upper ? ui.family.toUpperCase() : ui.family);
 
 const setStatus = (t, e) => App.status(t, e);
 // ---- Đồng bộ VỊ TRÍ THẬT (không chỉ số dịch chuyển) ----
 //  1) Mũ/trăng của ế ề ể… đặt đúng chỗ như ê (Ề theo Ê).
-//  2) Chữ HOA hai tầng: dấu thanh so với mũ đặt giống hệt chữ thường (Ề theo ề).
+//  2) Dấu kép: dấu thanh đặt so với mũ theo khoảng cách chuẩn của nhóm (chữ đại diện), rồi cộng số chung của nhóm.
 //  3) ơ ư: dấu thanh & dấu nặng đặt đúng chỗ như o u (ớ theo ó, Ợ theo Ọ).
+//  4) Dấu nặng của ặ ậ ệ ộ đặt như ạ ẹ ọ.
+//  Cuối cùng cộng lớp chỉnh riêng của chính glyph (nếu có).
 const boxCls = (r, name) => {
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   r.contours.forEach((c, i) => { if (r.cls[i] === name) for (const [x, y] of c.pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); } });
@@ -11289,146 +11359,57 @@ function shiftCls(r, name, ux, uy) {
   const idx = r.cls.map((c, i) => c === name ? i : -1).filter(i => i >= 0);
   moveSet(idx.map(i => r.contours[i]), dx, dy).forEach((c, k) => { r.contours[idx[k]] = c; });
 }
+const boxOf = pieces => { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const c of pieces) for (const [x, y] of c.pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); } return { x0, y0, x1, y1, cx: (x0 + x1) / 2 }; };
+/** Dời các contour lớp name đi (dx, dy) ô, giữ nấc 0,5 ô. */
+function shiftBy(r, name, dx, dy) {
+  if (!dx && !dy) return;
+  const idx = r.cls.map((c, i) => c === name ? i : -1).filter(i => i >= 0);
+  moveSet(idx.map(i => r.contours[i]), dx, dy).forEach((c, k) => { r.contours[idx[k]] = c; });
+}
 function compose(ch, fam) {
-  const r = composeOwn(ch, fam), a = analyse(ch), A = adjOf(fam), pf = partnerOf(fam);
-  // 1) mũ/trăng theo chữ không thanh của cùng họ
+  const r = composeOwn(ch, fam), a = analyse(ch), pf = partnerOf(fam), own = ownAdj[ch];
+  const mine = k => own && own[k] && (own[k].x || own[k].y) ? own[k] : null;
+  // 1) mũ/trăng theo chữ không thanh của cùng họ (dấu thanh đi theo)
   if (a.mark && a.mark.role !== 'horn' && ch !== fam && readable(fam)) {
-    const mine = boxCls(r, 'mark'), ref = boxCls(composeOwn(fam, fam), 'mark');
-    if (mine && ref) {
-      const ux = ref.x0 - mine.x0, uy = ref.y0 - mine.y0;
-      shiftCls(r, 'mark', ux, uy);
-      if (A.mark.cluster) shiftCls(r, 'tone', ux, uy);
+    const m = boxCls(r, 'mark'), ref = boxCls(composeOwn(fam, fam), 'mark');
+    if (m && ref) { const ux = ref.x0 - m.x0, uy = ref.y0 - m.y0; shiftCls(r, 'mark', ux, uy); shiftCls(r, 'tone', ux, uy); }
+  }
+  { const o = mine('mark'); if (o) { shiftBy(r, 'mark', o.x, o.y); if (a.tone && a.mark && a.mark.role !== 'horn') shiftBy(r, 'tone', o.x, o.y); } }
+  // 2) dấu kép: khoảng cách mũ–thanh theo chữ đại diện của nhóm, rồi cộng số chung
+  if (comboKey(ch)) {
+    const R = analyse(comboRep(ch)), lm = boxOf(R.mark.pieces), lt = boxOf(R.tone.pieces), m = boxCls(r, 'mark'), t = boxCls(r, 'tone');
+    if (m && t) {
+      // dấu thanh nằm bên phải mũ: giữ khoảng cách tới mép phải; nằm trên: giữ theo tâm
+      const ux = lt.cx > lm.x1 ? m.x1 + (lt.x0 - lm.x1) - t.x0 : m.cx + (lt.cx - lm.cx) - t.cx;
+      shiftCls(r, 'tone', ux, m.y0 + (lt.y0 - lm.y0) - t.y0);
     }
+    const g = comboEntry(ch); shiftBy(r, 'tone', g.x, g.y);
   }
   // 3) ơ ư theo o u
-  if (pf && A.linkBase && (a.tone || a.dot)) {
+  if (pf && (a.tone || a.dot)) {
     const other = [...ch.normalize('NFD')].filter(c => c !== '̛').join('').normalize('NFC');
     if (other !== ch && readable(other)) {
       const P = composeOwn(other, pf);
       for (const name of ['tone', 'dot']) {
-        const mine = boxCls(r, name), ref = boxCls(P, name);
-        if (mine && ref) shiftCls(r, name, ref.x0 - mine.x0, ref.y0 - mine.y0);
+        const m = boxCls(r, name), ref = boxCls(P, name);
+        if (m && ref) shiftCls(r, name, ref.x0 - m.x0, ref.y0 - m.y0);
       }
     }
   }
   // 4) dấu nặng của ă â ê ô theo a e o
-  if (a.dot && a.mark && a.mark.role !== 'horn' && dotPartner(fam) && A.dotLink !== false) {
+  if (a.dot && a.mark && a.mark.role !== 'horn' && dotPartner(fam)) {
     const dpf = dotPartner(fam), other = [...ch.normalize('NFD')].filter(c => !'\u0302\u0306\u031B'.includes(c)).join('').normalize('NFC');
     if (other !== ch && readable(other)) {
-      const mine = boxCls(r, 'dot'), ref = boxCls(composeOwn(other, dpf), 'dot');
-      if (mine && ref) shiftCls(r, 'dot', ref.x0 - mine.x0, ref.y0 - mine.y0);
+      const m = boxCls(r, 'dot'), ref = boxCls(composeOwn(other, dpf), 'dot');
+      if (m && ref) shiftCls(r, 'dot', ref.x0 - m.x0, ref.y0 - m.y0);
     }
   }
-  // 2) HOA hai tầng theo chữ thường
-  if (caseLink && isUpper(ch) && a.mark && a.mark.role !== 'horn' && a.tone && A.mark.cluster) {
-    const low = ch.toLowerCase(), lf = fam.toLowerCase();
-    if (readable(low) && readable(lf) && val(ch).case && val(low).case) {
-      const L = compose(low, lf), lm = boxCls(L, 'mark'), lt = boxCls(L, 'tone'), m = boxCls(r, 'mark'), t = boxCls(r, 'tone');
-      if (lm && lt && m && t) {
-        // dấu thanh nằm bên phải mũ: giữ khoảng cách tới mép phải; nằm trên: giữ theo tâm
-        const ux = lt.cx > lm.x1 ? m.x1 + (lt.x0 - lm.x1) - t.x0 : m.cx + (lt.cx - lm.cx) - t.cx;
-        shiftCls(r, 'tone', ux, m.y0 + (lt.y0 - lm.y0) - t.y0);
-      }
-    }
-  }
+  // lớp chỉnh riêng
+  for (const k of ['tone', 'dot']) { const o = mine(k); if (o) shiftBy(r, k, o.x, o.y); }
   return r;
 }
-// kiểm tra: còn chữ nào lệch vị trí so với chữ làm chuẩn
-function audit() {
-  const out = { mark: [], upper: [], horn: [], checked: 0 }, near = (a, b) => Math.abs(a - b) <= BLOCK * .6;
-  for (const ch of allChars()) {
-    if (!readable(ch)) continue;
-    const fam = famOfGlyph(ch), a = analyse(ch);
-    if (!readable(fam)) continue;
-    const r = compose(ch, fam), m = boxCls(r, 'mark'), t = boxCls(r, 'tone');
-    if (a.mark && a.mark.role !== 'horn' && ch !== fam) { const f = boxCls(compose(fam, fam), 'mark'); out.checked++; if (!near(m.x0, f.x0) || !near(m.y0, f.y0)) out.mark.push(ch); }
-    if (isUpper(ch) && a.mark && a.mark.role !== 'horn' && a.tone) { const L = compose(ch.toLowerCase(), fam.toLowerCase()), lm = boxCls(L, 'mark'), lt = boxCls(L, 'tone'); if (lm && lt && !near(t.y0 - m.y0, lt.y0 - lm.y0)) out.upper.push(ch); }
-    if (partnerOf(fam) && (a.tone || a.dot)) {
-      const other = [...ch.normalize('NFD')].filter(c => c !== '̛').join('').normalize('NFC'), P = compose(other, partnerOf(fam));
-      for (const n of ['tone', 'dot']) { const x = boxCls(r, n), y = boxCls(P, n); if (x && y && (!near(x.x0, y.x0) || !near(x.y0, y.y0))) out.horn.push(ch); }
-    }
-  }
-  return out;
-}
-// ---- Trả về liên kết ----
-const LINK_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.700-5.700l-1.500 1.500M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.700 5.700l1.500-1.500"/></svg>';
 const allChars = () => [false, true].flatMap(up => FAMILIES.flatMap(f => TONES.map(t => glyphChar(up ? f.toUpperCase() : f, t))));
-
 const readable = ch => gidOf(ch) !== undefined && gidOf(famOfGlyph(ch)) !== undefined && gidOf(ch.normalize('NFD')[0]) !== undefined;
-const val = ch => comboAdj[ch] || { x: 0, y: 0, letters: true, case: true };
-/** Số liệu chung của một nhóm dấu kép = giá trị được nhiều glyph đang nối dùng nhất. */
-function groupValue(key, except, upper) {
-  const all = allChars().filter(g => g !== except && readable(g) && comboKey(g) === key && (caseLink || isUpper(g) === upper));
-  const linked = all.filter(g => val(g).letters && (val(g).case || !caseLink)), count = new Map();
-  for (const g of linked.length ? linked : all) { const k = val(g).x + ',' + val(g).y; count.set(k, (count.get(k) || 0) + 1); }
-  if (!count.size) return null;
-  const [x, y] = [...count].sort((a, b) => b[1] - a[1])[0][0].split(',').map(Number);
-  return { x, y };
-}
-/** Glyph (hoặc họ chữ của nó) có đang lệch khỏi liên kết không. */
-function offLink(ch) {
-  if (!readable(ch)) return false;
-  const a = analyse(ch), fam = famOfGlyph(ch);
-  if (!a.tone && !a.dot) return false;
-  if (a.mark && partnerOf(fam) && !adjOf(fam).linkBase) return true;
-  if (a.dot && a.mark && !partnerOf(fam) && dotPartner(fam) && adjOf(fam).dotLink === false) return true;
-  if (!a.mark || !a.tone) return false;
-  if (a.mark.role !== 'horn' && !adjOf(fam).mark.cluster) return true;
-  if (partnerOf(fam)) return false;
-  const e = val(ch), v = groupValue(comboKey(ch), undefined, isUpper(ch));
-  return !e.letters || (caseLink && !e.case) || (!!v && (v.x !== e.x || v.y !== e.y));
-}
-function relink(ch) {
-  const a = analyse(ch), fam = famOfGlyph(ch);
-  if (a.mark) { const A = adjOf(fam); A.linkBase = true; A.dotLink = true; if (a.mark.role !== 'horn') A.mark.cluster = true; }
-  if (a.mark && a.tone && !partnerOf(fam)) {
-    const v = groupValue(comboKey(ch), ch, isUpper(ch));
-    Object.assign(comboEntry(ch), v || {}, { letters: true, case: caseLink });
-    const other = isUpper(ch) ? ch.toLowerCase() : ch.toUpperCase();
-    if (caseLink && readable(other)) Object.assign(comboEntry(other), comboEntry(ch));
-  }
-}
-function relinkAll() {
-  const chars = allChars().filter(ch => readable(ch) && (analyse(ch).tone || analyse(ch).dot));
-  const values = new Map();
-  for (const ch of chars) { const k = comboKey(ch), id = k + (caseLink ? '' : isUpper(ch)); if (k && !values.has(id)) values.set(id, groupValue(k, undefined, isUpper(ch))); }
-  for (const ch of chars) {
-    const a = analyse(ch), fam = famOfGlyph(ch), k = comboKey(ch);
-    if (a.mark) { const A = adjOf(fam); A.linkBase = true; A.dotLink = true; if (a.mark.role !== 'horn') A.mark.cluster = true; }
-    if (k && !partnerOf(fam)) Object.assign(comboEntry(ch), values.get(k + (caseLink ? '' : isUpper(ch))) || {}, { letters: true, case: caseLink });
-  }
-}
-function relinkButton(label, run, short) {
-  const b = document.createElement('button');
-  b.type = 'button'; b.className = 'ib'; b.title = label; b.setAttribute('aria-label', label);
-  b.innerHTML = LINK_ICON + '<span>' + (short || label) + '</span>';
-  b.addEventListener('click', () => { run(); mirror(famChar()); renderAll(); markChanged(); });
-  return b;
-}
-
-// ---- Liên kết HOA ↔ thường ----
-let caseLink = true;
-function mirror(fam) {
-  if (!caseLink) return;
-  const other = isUpper(fam) ? fam.toLowerCase() : fam.toUpperCase();
-  if (gidOf(fam) === undefined || gidOf(other) === undefined) return;
-  for (const f of [fam, partnerOf(fam)]) {
-    if (!f) continue;
-    const o = isUpper(fam) ? f.toLowerCase() : f.toUpperCase();
-    if (gidOf(f) === undefined || gidOf(o) === undefined) continue;
-    const A = adjOf(f), B = adjOf(o);
-    Object.assign(B.mark, A.mark); B.linkBase = A.linkBase;   // dấu nặng KHÔNG theo HOA↔thường: nó lấy theo chữ mẫu a e o u
-    B.tones = JSON.parse(JSON.stringify(A.tones));
-  }
-}
-function setCaseLink(on) {
-  caseLink = on;
-  for (const ch of allChars()) if (readable(ch) && comboKey(ch)) comboEntry(ch).case = on;
-  if (on) {                                   // bật lại: lấy bên đang chọn làm chuẩn cho họ chữ này
-    mirror(famChar());
-    for (const t of TONES) { const ch = glyphChar(famChar(), t); if (readable(ch) && comboKey(ch)) { const e = comboEntry(ch); setCombo(ch, 'x', e.x); setCombo(ch, 'y', e.y); } }
-  }
-}
 // ---- Chữ không tách được dấu (các cụm dính nhau) ----
 const broken = ch => readable(ch) && ch.normalize('NFD').length > 1 && analyse(ch).unknown.length > 0;
 
@@ -11637,14 +11618,13 @@ function renderCards() {
       if (!readable(ch)) return '';
       const bad = broken(ch);
       return `<div class="card${bad ? ' bad' : ''}" tabindex="0" role="button" data-tone="${t.id}" data-up="${up ? 1 : 0}" aria-pressed="${t.id === ui.tone && up === ui.upper}">
-        ${glyphSvg(ch, fam)}<div class="name"><span class="tn">${t.label} · ${ch}</span>${offLink(ch) ? ' <b class="off">lệch liên kết</b>' : ''}</div>
+        ${glyphSvg(ch, fam)}<div class="name"><span class="tn">${t.label} · ${ch}</span>${hasOwn(ch) ? ` <b class="off" title="Chỉnh riêng: ${ownText(ch)}">riêng</b>` : ''}</div>
         ${bad ? `<button type="button" class="fix ib" data-fix="${ch}" title="Dựng lại ${ch}" aria-label="Dựng lại ${ch}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(-1.25 1.25)"><rect x="10.5" y="5" width="11" height="6" rx="1.5" transform="rotate(45 16 8)"/><path d="M12 12 4.5 19.5"/></g></svg></button>` : ''}</div>`;
     }).join('') + '</div></div>';
   }).join('') + `<button type="button" id="cardsFold" class="ib" aria-expanded="${!$('cards').classList.contains('hid')}" title="Ẩn lên" aria-label="Ẩn lên"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg></button>`;
   const list = allChars().filter(broken);
   $('fixAll').hidden = !list.length;
   $('fixAll').textContent = `Dựng lại ${list.length} chữ dính dấu: ${list.join(' ')}`;
-  $('caseLinkBtn').setAttribute('aria-pressed', caseLink);
   renderStack();
 }
 
@@ -11673,7 +11653,6 @@ function axisRow(key, target, onSet) {
     target[key] = half(value);
     if (onSet) onSet(key, target[key]);
     range.value = number.value = target[key];
-    mirror(famChar());
     renderCards();
     markChanged();
   };
@@ -11718,7 +11697,7 @@ function mpCard(kind, title, sub, toggles, ...axes) {
 
 /** Chip bộ dấu đang nhận ra; chi tiết (dùng chung với chữ nào, nối với đâu) nằm trong tooltip. */
 function mpChip(set, fam, ch, notes) {
-  const role = ROLES[set.role], mates = sharedBy(fam, set.role).filter(c => c !== ch);
+  const role = ROLES[set.role], mates = ROLES[set.role].kind === 'tone' && comboKey(ch) ? comboPeers(ch) : sharedBy(fam, set.role).filter(c => c !== ch);
   const lines = [];
   notes.forEach(n => lines.push(n.charAt(0).toUpperCase() + n.slice(1)));
   if (mates.length) lines.push('Dùng chung số liệu với: ' + mates.join(' '));
@@ -11747,8 +11726,8 @@ function renderPanel() {
   if (a.mark) top.append(mpChip(a.mark, fam, ch, []));
   if (a.tone) {
     const notes = [];
-    if (a.mark && A.mark.cluster) notes.push('đi theo ' + ROLES[a.mark.role].label.toLowerCase());
-    if (a.mark && pfx && A.linkBase) notes.push('nối với ' + pfx);
+    if (a.mark && a.mark.role !== 'horn') notes.push('đi theo ' + ROLES[a.mark.role].label.toLowerCase());
+    if (a.mark && pfx) notes.push('nối với ' + pfx);
     top.append(mpChip(a.tone, fam, ch, notes));
   }
   if (a.dot) { const dl = dotRef(ch, fam).linked; top.append(mpChip(a.dot, fam, ch, dl ? ['nối với ' + dl] : [])); }
@@ -11766,6 +11745,8 @@ function renderPanel() {
   info.dataset.qtip = (!PIXEL ? `Đơn vị chỉnh: 1 bước = ${Math.round(BLOCK)} đơn vị font (1% UPM).` : 'Đơn vị chỉnh: 1 ô điểm ảnh ≈ 29 đơn vị font.')
     + '\nKéo trực tiếp dấu trên thẻ, hoặc nhập số / kéo thanh trượt.'
     + '\nPhím mũi tên trên thẻ: nhích dấu thanh · Alt: nhích mũ-trăng-râu · Shift: 5 bước.'
+    + '\nChung: sửa số liên kết (các chữ nối cùng đổi). Riêng: cộng thêm cho riêng chữ đang chọn, liên kết vẫn giữ.'
+    + '\nDấu kép (ế ố ấ…) chung một số; chữ HOA chỉ nối với chữ thường khi dùng chung bộ dấu (cùng hình).'
     + `\nThanh trượt ±${MP_LIM}; ô số nhập vượt được.`
     + '\nRê chuột vào từng chip để xem dấu dùng chung với chữ nào.';
   info.innerHTML = MP_INFO;
@@ -11775,56 +11756,60 @@ function renderPanel() {
   actions.className = 'actions mp-acts';
   const RESET_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12a8.5 8.5 0 1 0 2.8-6.3L3.5 8.3M3.5 4v4.3h4.3"/></svg>';
   const act = (text, fn, short) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ib'; b.title = text; b.setAttribute('aria-label', text); b.innerHTML = RESET_ICON + '<span>' + short + '</span>'; b.addEventListener('click', fn); return b; };
-  const done = () => { mirror(famChar()); renderAll(); markChanged(); };
+  const done = () => { renderAll(); markChanged(); };
   const lowF = ui.family, upF = ui.family.toUpperCase();
-  const mine = relinkButton('Trả ' + ch + ' về liên kết', () => relink(ch), ch);
-  mine.disabled = !offLink(ch);
-  const every = relinkButton('Trả tất cả về liên kết', async () => { if (await ask('Đưa mọi chữ đang lệch về liên kết? Chỉnh riêng của từng chữ sẽ mất.')) relinkAll(); }, 'tất cả');
-  every.disabled = !allChars().some(offLink);
   const sep = () => { const i = document.createElement('i'); i.className = 'mp-vs'; i.setAttribute('aria-hidden', 'true'); return i; };
+  // Chế độ chỉnh: Chung (sửa số liên kết) hoặc Riêng chữ này (cộng thêm cho riêng glyph, liên kết vẫn giữ)
+  const modeSeg = document.createElement('div');
+  modeSeg.className = 'seg mp-mode';
+  [[false, 'Chung', 'Chỉnh số liệu chung: các chữ đang nối cùng đổi theo'], [true, 'Riêng ' + ch, 'Chỉnh riêng ' + ch + ': cộng thêm cho riêng chữ này, liên kết vẫn giữ']].forEach(([v, t, tip]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = t; b.title = tip; b.setAttribute('aria-pressed', String(ui.own === v));
+    b.addEventListener('click', () => { ui.own = v; renderPanel(); });
+    modeSeg.append(b);
+  });
+  const dropOwn = act('Bỏ chỉnh riêng của ' + ch, () => { clearOwn(ch); done(); }, 'Bỏ riêng ' + ch);
+  const dropAll = act('Bỏ mọi chỉnh riêng', async () => { if (await ask('Bỏ chỉnh riêng của mọi chữ? Số liệu chung giữ nguyên.')) { for (const k of Object.keys(ownAdj)) delete ownAdj[k]; done(); } }, 'Bỏ riêng tất cả');
   actions.append(
     act('Đặt lại chữ ' + ch, () => { resetGlyph(ch, fam); done(); }, ch),
     act(`Đặt lại họ ${lowF} (thường)`, () => { resetFamily(lowF); done(); }, lowF),
     act(`Đặt lại họ ${upF} (HOA)`, () => { resetFamily(upF); done(); }, upF),
-    sep(), mine, every);
+    sep(), dropOwn, dropAll);
+  top.append(modeSeg);
   top.append(actions);
   panel.append(top);
 
   // ---- Các thẻ chỉnh X/Y ----
   const cards = document.createElement('div');
   cards.className = 'mp-cards';
-  const redo = () => { mirror(famChar()); renderCards(); renderPanel(); markChanged(); };
-
-  if (a.mark) {
-    A.mark.cluster = true; A.linkBase = true; A.dotLink = true;   // Theo cụm / Như o,u,… luôn bật, không còn nút
-    const tgs = [];
-    cards.append(mpCard('mark', ROLES[a.mark.role].label, 'cả cụm', tgs, axisRow('x', A.mark), axisRow('y', A.mark)));
+  const riengTag = kind => { const v = ownAdj[ch] && ownAdj[ch][kind]; return v && (v.x || v.y) ? ` · riêng ${v.x > 0 ? '+' : ''}${v.x}, ${v.y > 0 ? '+' : ''}${v.y}` : ''; };
+  // Chế độ Riêng: mọi thẻ chỉnh lớp riêng của glyph
+  if (ui.own) {
+    const card = (kind, title) => { const t = ownRef(ch, kind); cards.append(mpCard(kind, title, 'riêng ' + ch, [], axisRow('x', t.obj, t.set), axisRow('y', t.obj, t.set))); };
+    if (a.mark) card('mark', ROLES[a.mark.role].label);
+    if (a.tone) card('tone', 'Dấu thanh · ' + ROLES[a.tone.role].label);
+    if (a.dot) card('dot', 'Dấu nặng');
+    if (!a.mark && !a.tone && !a.dot) cards.append(para('Glyph này không có dấu để chỉnh riêng.'));
+    panel.append(cards);
+    return;
   }
+  if (a.mark) cards.append(mpCard('mark', ROLES[a.mark.role].label, 'cả cụm' + riengTag('mark'), [], axisRow('x', A.mark), axisRow('y', A.mark)));
   if (a.tone) {
     const ref = toneRef(ch, fam);
     if (ref.combo) {
-      // Dấu kép: số liệu riêng của glyph, nối hoặc tách với các glyph cùng bộ
-      const e = ref.obj, list = comboPeers(ch);
-      const flip = (prop, on) => {
-        e[prop] = on;
-        if (on) { setCombo(ch, 'x', e.x); setCombo(ch, 'y', e.y); }   // bật nối: đồng bộ giá trị hiện tại sang các glyph nối
-        redo();
-      };
-      const tgs = [
-        mpToggle(MP_PEERS, '', 'Cùng bộ: nối với chữ khác cùng bộ (vd ế ↔ ố ↔ ấ)' + (list.length ? '\nĐang nối với: ' + list.join(' ') : ''), !!e.letters, on => flip('letters', on)),
-        mpToggle(MP_CASE, '', 'HOA↔thường: nối chữ HOA với chữ thường (vd Ẳ ↔ ẳ)', !!e.case, on => flip('case', on)),
-      ];
+      // Dấu kép: một ô số liệu chung cho cả nhóm cùng hình (ế ố ấ…, và Ế Ố Ấ nếu HOA dùng chung bộ dấu)
+      const peers = comboPeers(ch), other = isUpper(ch) ? ch.toLowerCase() : ch.toUpperCase();
+      const split = readable(other) && comboKey(other) && comboKey(other) !== comboKey(ch);
       const kinds = `${ROLES[a.mark.role].label.toLowerCase()} + ${ROLES[a.tone.role].label.toLowerCase()}`;
-      cards.append(mpCard('tone', 'Dấu thanh kép', `${kinds} · ${ch}`, tgs,
-        axisRow('x', e, (k, v) => setCombo(ch, k, v)), axisRow('y', e, (k, v) => setCombo(ch, k, v))));
+      const sub = `${kinds}${peers.length ? ' · chung với ' + peers.join(' ') : ''}${split ? ` · ${other} khác hình dấu nên riêng nhóm` : ''}${riengTag('tone')}`;
+      cards.append(mpCard('tone', 'Dấu thanh kép', sub, [], axisRow('x', ref.obj, (k, v) => setCombo(ch, k, v)), axisRow('y', ref.obj, (k, v) => setCombo(ch, k, v))));
     } else {
-      cards.append(mpCard('tone', 'Dấu thanh · ' + ROLES[a.tone.role].label, ref.linked ? 'nối với ' + glyphChar(ref.linked, tone) : '', [],
+      cards.append(mpCard('tone', 'Dấu thanh · ' + ROLES[a.tone.role].label, (ref.linked ? 'nối với ' + glyphChar(ref.linked, tone) : '') + riengTag('tone'), [],
         axisRow('x', ref.obj), axisRow('y', ref.obj)));
     }
   }
   if (a.dot) {
     const ref = dotRef(ch, fam);
-    cards.append(mpCard('dot', 'Dấu nặng', ref.linked ? 'nối với ' + glyphChar(ref.linked, tone) : '', [],
+    cards.append(mpCard('dot', 'Dấu nặng', (ref.linked ? 'nối với ' + glyphChar(ref.linked, tone) : '') + riengTag('dot'), [],
       axisRow('x', ref.obj), axisRow('y', ref.obj)));
   }
   panel.append(cards);
@@ -11850,8 +11835,8 @@ function runScan(show) {
   if (core.issues.length) lines.push('Cảnh báo ký tự mẫu: ' + core.issues.join('; '));
   $('scan').textContent = lines.join('\n');
   if (show) {
-    const bad = allChars().filter(ch => readable(ch) && offLink(ch));
-    $('scanJump').innerHTML = bad.length ? `<span class="note">${bad.length} chữ lệch liên kết, bấm để mở:</span>` + bad.map(ch => `<button type="button" class="chip" data-jump="${ch}">${ch}</button>`).join('') : '<span class="note">Không có chữ nào lệch liên kết.</span>';
+    const bad = allChars().filter(ch => readable(ch) && hasOwn(ch));
+    $('scanJump').innerHTML = bad.length ? `<span class="note">${bad.length} chữ có chỉnh riêng, bấm để mở:</span>` + bad.map(ch => `<button type="button" class="chip" data-jump="${ch}">${ch}</button>`).join('') : '<span class="note">Không có chữ nào chỉnh riêng.</span>';
   }
   $('scanWrap').hidden = !show;
   return r;
@@ -11886,7 +11871,7 @@ $('cards').addEventListener('keydown', e => {
   if (kind) {
     const t = dragTarget(kind, ch, fam), k = e.shiftKey ? 5 : 1, clamp = v => Math.max(-MP_LIM, Math.min(MP_LIM, v));
     t.set('x', clamp(t.obj.x + dir[0] * k)); t.set('y', clamp(t.obj.y + dir[1] * k));
-    mirror(famChar()); renderCards(); renderPanel(); markChanged();
+    renderCards(); renderPanel(); markChanged();
   }
   focusCard(card.dataset.tone, up);
 });
@@ -11903,6 +11888,7 @@ document.addEventListener('keydown', e => {
 const drag = { on: false };
 
 function dragTarget(kind, ch, fam) {
+  if (ui.own) return ownRef(ch, kind);   // chế độ Riêng: kéo/phím chỉ đổi lớp riêng của glyph
   const A = adjOf(fam);
   if (kind === 'mark') return { obj: A.mark, set: (k, v) => { A.mark[k] = v; } };
   if (kind === 'dot') return dotRef(ch, fam);
@@ -11936,13 +11922,12 @@ window.addEventListener('pointermove', e => {
   const nx = clamp(drag.start.x + Math.round((p.x - drag.p0.x) / BLOCK));
   const ny = clamp(drag.start.y + Math.round((p.y - drag.p0.y) / BLOCK));   // đã đổi chiều Y: lên là dương
   if (nx === drag.target.obj.x && ny === drag.target.obj.y) return;
-  drag.target.set('x', nx); drag.target.set('y', ny); mirror(famChar());
+  drag.target.set('x', nx); drag.target.set('y', ny);
   renderCards();
 });
 
 window.addEventListener('pointerup', () => { if (drag.on) { drag.on = false; renderPanel(); markChanged(); } });
 
-$('caseLinkBtn').addEventListener('click', () => { if (!core.font) return; setCaseLink(!caseLink); renderAll(); markChanged(); });
 $('fixAll').addEventListener('click', () => App.rebuildChars(allChars().filter(broken)));
 $('ghostChk').addEventListener('change', e => { ui.ghost = e.target.checked; renderCards(); });
 $('gridChk').addEventListener('change', e => { ui.grid = e.target.checked; renderCards(); });
@@ -11988,11 +11973,11 @@ $('scanJump').addEventListener('click', e => {
 });
 $('scanBtn').addEventListener('click', () => { if (core.font) runScan($('scanWrap').hidden); });
 
-const clear = () => { for (const k of Object.keys(adjustments)) delete adjustments[k]; for (const k of Object.keys(comboAdj)) delete comboAdj[k]; };
+const clear = () => { for (const o of [adjustments, comboAdj, ownAdj]) for (const k of Object.keys(o)) delete o[k]; comboLegacy = null; };
 function open(buf, info, u) {
   BLOCK = u.unit; PIXEL = u.pixel; SIG = u.sig; BLK = u.block && u.pixel ? u.block * (u.sig / u.unit) : u.sig;
   core.flat = info.outline;
-  loadFont(buf); boxCache.clear();
+  loadFont(buf); boxCache.clear(); materialize();
   const r = runScan(false);
   renderAll();
   return { sets: r.sets, unknown: r.unknown.length, issues: core.issues.slice() };
@@ -12000,19 +11985,35 @@ function open(buf, info, u) {
 function load(data) {
   clear();
   if (!data) return;
-  const conv = data.version === 2 ? half : v => Math.round((Number(v) || 0) / BLOCK);
+  const conv = data.version >= 2 ? half : v => Math.round((Number(v) || 0) / BLOCK);
   const pt = o => ({ x: conv(o && o.x), y: conv(o && o.y) });
-  if (data.version === 2) for (const [g, v] of Object.entries(data.glyphs || {})) comboAdj[g] = { x: half(v.x), y: half(v.y), letters: v.letters !== false, case: v.case !== false };
-  for (const [fam, adj] of Object.entries(data.families || {})) {
+  if (data.version === 2 && data.glyphs) comboLegacy = data.glyphs;          // v2: số theo từng glyph, gom vào nhóm
+  if (data.version >= 3) {
+    if (data.glyphs) comboLegacy = data.glyphs;
+    for (const [g, v] of Object.entries(data.groups || {})) comboAdj[g] = pt(v);
+    for (const [g, v] of Object.entries(data.own || {})) { ownAdj[g] = {}; for (const k of OWN_KINDS) if (v[k]) ownAdj[g][k] = pt(v[k]); }
+    pruneOwn();
+  }
+  for (const [fam, adj] of Object.entries(data.families || {})) {   // cờ liên kết cũ (cluster, linkBase, dotLink…) bỏ qua
     const tones = {};
     for (const [role, v] of Object.entries(adj.tones || {})) tones[role] = pt(v);
-    adjustments[fam] = { mark: { ...pt(adj.mark), cluster: !adj.mark || adj.mark.cluster !== false }, tones, dot: pt(adj.dot), linkBase: adj.linkBase !== false, dotLink: adj.dotLink !== false };
+    adjustments[fam] = { mark: pt(adj.mark), tones, dot: pt(adj.dot) };
   }
+  materialize();
 }
-return { open: (...a) => { const r = open(...a); resetHist(); return r; }, load: d => { load(d); resetHist(); }, clear, audit: () => audit(), forget: ch => { delete comboAdj[ch]; }, getCaseLink: () => caseLink, putCaseLink: v => { caseLink = v !== false; }, showGrid: v => { ui.grid = v; $('gridChk').checked = v; }, build: () => buildTtf(), encodeGlyph, render: renderAll,
-  resetAll: () => { resetEverything(); mirror(famChar()); renderAll(); resetHist(); },
-  offLinks: () => { try { return core.font ? allChars().filter(ch => readable(ch) && offLink(ch)) : []; } catch (e) { return []; } },
-  dump: () => JSON.parse(JSON.stringify({ version: 2, unit: 'block', families: adjustments, glyphs: comboAdj })) };
+function dumpData() {
+  materialize(); pruneOwn();
+  const groups = {};
+  for (const [g, v] of Object.entries(comboAdj)) if (!core.font || (readable(g) && comboKey(g) && comboRep(g) === g)) groups[g] = v;
+  const out = { version: 3, unit: 'block', families: adjustments, groups, own: ownAdj };
+  if (!core.font && comboLegacy) out.glyphs = comboLegacy;
+  return JSON.parse(JSON.stringify(out));
+}
+
+return { open: (...a) => { const r = open(...a); resetHist(); return r; }, load: d => { load(d); resetHist(); }, clear, forget: ch => { delete ownAdj[ch]; }, showGrid: v => { ui.grid = v; $('gridChk').checked = v; }, build: () => buildTtf(), encodeGlyph, render: renderAll,
+  resetAll: () => { resetEverything(); for (const k of Object.keys(ownAdj)) delete ownAdj[k]; renderAll(); resetHist(); },
+  offLinks: () => [],   // liên kết dấu luôn bật, không còn chữ lệch
+  dump: () => dumpData() };
 })();
 
 // ===================== Bước 2: bộ dấu (font pixel: tô ô · font nét thường: dán / tải file SVG) =====================
@@ -13009,7 +13010,7 @@ function setGrid(g){ // đổi lưới: quy đổi số liệu chỉnh dấu đ�
   fix(marks);rebuild();Marks.load(marks);Marks.render();stale=true;sync();changed();
 }
 const storeKey=()=>'viethoa:'+src.family+':'+src.ng+':'+fileName;
-const project=()=>({app:'viethoa',version:1,font:src.family,gen:{on:genOn,gap:+$('gap').value,tone:$('tonePos').value,replace:$('replaceChk').checked,horn:$('hornChk').checked},force:[...force],caseLink:Marks.getCaseLink(),meta:Meta.get(),grid:gridSet,custom:Studio.dump(),vec:Studio.dumpVec(),marks:Marks.dump(),kerning:Kern.dump()});
+const project=()=>({app:'viethoa',version:1,font:src.family,gen:{on:genOn,gap:+$('gap').value,tone:$('tonePos').value,replace:$('replaceChk').checked,horn:$('hornChk').checked},force:[...force],meta:Meta.get(),grid:gridSet,custom:Studio.dump(),vec:Studio.dumpVec(),marks:Marks.dump(),kerning:Kern.dump()});
 // ---- Tự lưu có báo trạng thái: "Đã lưu 14:32", hoặc cảnh báo đỏ khi trình duyệt không lưu được ----
 let saveFail=false,pend=false;
 function saveMark(t,bad,tip){const e=$('saveState');if(!e)return;e.textContent=t;e.className=bad?'bad':'';e.title=tip||''}
@@ -13241,7 +13242,6 @@ function show(s){
 }
 function apply(p){
   if(p.force){force.clear();p.force.forEach(c=>force.add(c))}
-  if('caseLink' in p)Marks.putCaseLink(p.caseLink);
   if(p.meta)Meta.set(p.meta);
   if('grid' in p){gridSet=p.grid;useGrid()}
   if(p.custom)Studio.load(p.custom,p.vec);
@@ -13270,7 +13270,7 @@ function openFont(buf,name,remember){
     if(sig===0x4F54544F){buf=VHFont.cffToTtf(buf);fromCff=true;if($('outFmt'))$('outFmt').value='otf'}
     name=name.replace(/\.otf$/i,'.ttf');
     const info=Kern.readInfo(buf);Zoom.setUpm(info.upm);
-    ready=false;src=info;fileName=name;found=Gen.detectUnit(src);gridSet=null;useGrid();genOn=false;$('replaceChk').checked=false;$('hornChk').checked=false;Studio.load();force.clear();Marks.putCaseLink(true);Meta.set({});$('gap').value=1;$('tonePos').value='stack';
+    ready=false;src=info;fileName=name;found=Gen.detectUnit(src);gridSet=null;useGrid();genOn=false;$('replaceChk').checked=false;$('hornChk').checked=false;Studio.load();force.clear();Meta.set({});$('gap').value=1;$('tonePos').value='stack';
     Marks.clear();Kern.load([]);Kern.setSource(buf);
     let saved=null;try{saved=JSON.parse(localStorage.getItem(storeKey()))}catch(e){}
     if(saved)apply(saved);else rebuild();
@@ -13328,7 +13328,7 @@ $('resetAllBtn').addEventListener('click',async()=>{
   // Chạy lại đúng các bước khi mở font lần đầu, nhưng bỏ qua phần chỉnh dở đã lưu
   try{
     ready=false;gridSet=null;useGrid();genOn=false;$('replaceChk').checked=false;$('hornChk').checked=false;
-    Studio.load();force.clear();Marks.putCaseLink(true);Meta.set({});$('gap').value=1;$('tonePos').value='stack';
+    Studio.load();force.clear();Meta.set({});$('gap').value=1;$('tonePos').value='stack';
     Marks.clear();Kern.load([]);rebuild();
     const n=Kern.importFrom(src.buf);if(n)Kern.render();
     Marks.resetAll();ready=true;stale=true;glyphDirty=true;sync();changed();show(step);
@@ -13604,6 +13604,12 @@ function runCharstring(code,gsubrs,lsubrs,defW,nomW,v2){
 }
 // cubic -> các đoạn bậc 2 (sai số <= tol đơn vị)
 function cubicToQuads(p0,p1,p2,p3,tol){
+  // Tính theo toạ độ tương đối từ điểm đầu rồi cộng lại: hai nét giống nhau đặt ở hai chỗ khác nhau
+  // luôn ra cùng một dãy điểm (trước đây sai số số thực làm tròn lệch 1 đơn vị tuỳ vị trí).
+  const ox=p0[0],oy=p0[1],r=cubicToQuads0([0,0],[p1[0]-ox,p1[1]-oy],[p2[0]-ox,p2[1]-oy],[p3[0]-ox,p3[1]-oy],tol);
+  return r.map(q=>[[q[0][0]+ox,q[0][1]+oy],[q[1][0]+ox,q[1][1]+oy]]);
+}
+function cubicToQuads0(p0,p1,p2,p3,tol){
   const dx=p3[0]-3*p2[0]+3*p1[0]-p0[0],dy=p3[1]-3*p2[1]+3*p1[1]-p0[1],d=Math.hypot(dx,dy);
   let n=Math.ceil(Math.cbrt(d*Math.sqrt(3)/36/tol));if(!(n>=1))n=1;if(n>16)n=16;
   const sub=(P,t)=>{const l=(a,b)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],
@@ -14249,14 +14255,14 @@ new MutationObserver(updMeta).observe($('coverage'),{childList:true,subtree:true
 
 /* 4. Chỉnh dấu: thanh công cụ + Bảng tổng */
 const mark=$('s-mark'); if(!mark)return;
-const chipsEl=$('familyChips'), ctl=$('caseLinkBtn').parentElement, bar=mk('div','');bar.id='mkbar';
+const chipsEl=$('familyChips'), ctl=$('markUndo').parentElement, bar=mk('div','');bar.id='mkbar';
 chipsEl.before(bar);
 const seg=(items,cb)=>{const g=mk('div','seg');items.forEach(([k,t],i)=>{const b=mk('button','',t);b.type='button';b.setAttribute('aria-pressed',i===0);b.onclick=()=>{qa('button',g).forEach(x=>x.setAttribute('aria-pressed',x===b));cb(k)};g.append(b)});return g};
 let mode='one',tcase=0;
 const caseSeg=seg([[0,'Thường'],[1,'HOA']],k=>{tcase=k;draw()});
 qa('button',caseSeg).forEach((b,i)=>{b.innerHTML=i?'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18 6.5 7l4 11M4 14.5h5"/><path d="M13.5 7v11M13.5 7h3a2.6 2.6 0 0 1 0 5.2h-3M13.5 12.2h3.6a2.9 2.9 0 0 1 0 5.8h-3.6"/></svg>':'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6.6" cy="14" r="3.1"/><path d="M9.7 10.9v6.2"/><path d="M14.3 6v11.1"/><circle cx="17.4" cy="14" r="3.1"/></svg>';b.title=i?'Chữ HOA':'Chữ thường';b.setAttribute('aria-label',b.title)});
 
-const undo=qa('button.ib',ctl).filter(b=>b!==$('caseLinkBtn'));
+const undo=qa('button.ib',ctl);
 const view=(()=>{const g=mk('div','vgrp');g.id='viewIcons';
   const defs=[['ghostChk','Hiện bản gốc','<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>'],['gridChk','Hiện lưới ô','<path d="M4 4h16v16H4zM4 12h16M12 4v16"/>'],['colorChk','Tô màu bộ dấu','<path d="M12 3s6 6.2 6 10.5a6 6 0 0 1-12 0C6 9.2 12 3 12 3z"/>']];
   const syncs=[];
@@ -14266,9 +14272,8 @@ const view=(()=>{const g=mk('div','vgrp');g.id='viewIcons';
     b.onclick=()=>{inp.click();sync()};inp.addEventListener('change',sync);sync();g.append(b)});
   setInterval(()=>syncs.forEach(f=>f()),500);return g})();
 const warn=mk('button','ib','');warn.id='warnChip';warn.type='button';warn.hidden=true;warn.onclick=()=>$('scanBtn').click();
-bar.append(chipsEl,caseSeg,$('caseLinkBtn'),...undo,view,warn);
+bar.append(chipsEl,caseSeg,...undo,view,warn);
 $('scanBtn').hidden=true; ctl.hidden=true;
-$('caseLinkBtn').title='Liên kết chữ HOA ↔ chữ thường (chỉnh một bên, bên kia theo)';$('caseLinkBtn').setAttribute('aria-label','Liên kết HOA ↔ thường');
 new MutationObserver(()=>{if(chipsEl._g)return;chipsEl._g=1;qa('[data-fam]',chipsEl).forEach(b=>{b.textContent=b.dataset.fam});chipsEl._g=0}).observe(chipsEl,{childList:true});
 qa('[data-fam]',chipsEl).forEach(b=>b.textContent=b.dataset.fam);
 
