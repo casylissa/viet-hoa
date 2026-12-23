@@ -1017,6 +1017,8 @@ details.dung>summary::before,#kgDet>summary::before,#kgDet:not([open])>summary::
 details.dung[open]>summary::before,#kgDet[open]>summary::before,.kg[open]>summary::before,#list .lvh[aria-expanded=true]::before{transform:rotate(90deg)}
 /* biểu tượng cảnh báo trước chữ */
 #kScope.multi .ks-t::before,#warnChip::before,#saveState.bad::before{content:"";display:inline-block;width:16px;height:16px;margin-right:6px;vertical-align:-3px;background:currentColor;-webkit-mask:var(--ic-warn) center/contain no-repeat;mask:var(--ic-warn) center/contain no-repeat}
+
+#coverage .tile.redo{border:2px dashed var(--accent)}#coverage .tile.redo svg{fill:var(--accent)}
 /* Glyph: giữ cùng tỷ lệ SVG và cùng chiều cao để baseline (y=0) nằm đúng một cao độ.
    Chiều rộng tự theo tỷ lệ viewBox thay vì ép mọi glyph rộng 100% ô. */
 #glGrid .gcard{overflow:hidden;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
@@ -1780,7 +1782,7 @@ const Source=(()=>{
 
   <section class="step" id="s-check" hidden>
     <div class="panel"><h2>Tình trạng font</h2><div id="report"></div></div>
-    <div class="panel"><h2>134 chữ tiếng Việt</h2><div class="note">Viền liền: font đã có · viền xanh đậm: được tạo thêm · viền đứt: còn thiếu.</div><div class="tiles" id="coverage"></div></div>
+    <div class="panel"><h2>134 chữ tiếng Việt</h2><div class="note">Viền liền: font đã có · viền xanh đậm: trang dựng mới · viền xanh đứt: dựng lại thay chữ font · viền đứt xám: còn thiếu. Rê chuột vào từng chữ để xem lý do.</div><div class="note" id="covLegend"></div><div class="tiles" id="coverage"></div></div>
   </section>
   <section class="step split" id="s-gen" hidden>
     <div class="bar jbar span"><button type="button" data-save="draw">Xuất JSON vẽ dấu</button><label class="btn" for="in-draw">Nhập JSON vẽ dấu</label><input id="in-draw" data-load="draw" type="file" accept=".json"><button type="button" id="gHelpBtn" class="ib" style="margin-left:auto" aria-label="Hướng dẫn" title="Hướng dẫn vẽ dấu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.2c-.8.4-1.2 1-1.2 1.8M12 17h.01"/></svg><span>Hướng dẫn</span></button></div>
@@ -1804,9 +1806,10 @@ const Source=(()=>{
       <div id="importBox" class="drop"><div class="sh-row"><h2 class="sm">Nhập dấu lẻ cho từng ô</h2><span class="mp-sp"></span><button id="svgPick" type="button" class="ib" aria-label="Tải file SVG" title="Tải file SVG (hoặc kéo thả file .svg)"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7.5 8.5 12 4l4.5 4.5M4 15v3.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V15"/></svg></button><input id="svgFile" type="file" accept=".svg,image/svg+xml" multiple><button id="svgApply" type="button" class="ib" aria-label="Dán mã SVG từ clipboard" title="Dán mã SVG từ clipboard"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M9 11h6M9 15h6"/></svg></button></div></div>
       </div>
     </div>
-    <div class="panel"><div class="phead"><h2>Dựng chữ</h2><span class="gen-opts"><label class="check" title="Căn dấu theo mắt: khoảng hở theo đường x-height/cap-height, hạ dấu nhẹ ở chữ nhọn (A), tâm dấu theo đỉnh chữ nghiêng"><input id="opticalChk" type="checkbox" checked>Căn dấu theo mắt</label><label class="check" title="Font đã đủ chữ Việt: bật để thay bằng dấu của bạn"><input id="replaceChk" type="checkbox">Dựng lại chữ đã có</label><label class="check" title="Mặc định: nếu font đã có Ơ Ư thì lấy luôn chữ đó rồi ghép dấu thanh của O U sang. Chỉ bật khi font chưa có Ơ Ư và bạn muốn dựng râu từ bộ dấu."><input id="hornChk" type="checkbox">Vẽ râu cho Ơ Ư</label></span></div>
+    <div class="panel"><div class="phead"><h2>Dựng chữ</h2><span class="gen-opts"><label class="check" title="Đặt dấu theo bảng quy tắc D (docs/QUY-TAC-DAT-DAU.md): khoảng cách tính theo D, dấu lăn tới chạm chữ, dấu kép đo theo cạnh mũ/đáy trăng. Tắt để dùng cách cũ."><input id="ruleChk" type="checkbox" checked>Quy tắc D</label><label class="check" title="Căn dấu theo mắt: khoảng hở theo đường x-height/cap-height, hạ dấu nhẹ ở chữ nhọn (A), tâm dấu theo đỉnh chữ nghiêng"><input id="opticalChk" type="checkbox" checked>Căn dấu theo mắt</label><label class="check" title="Font đã đủ chữ Việt: bật để thay bằng dấu của bạn"><input id="replaceChk" type="checkbox">Dựng lại chữ đã có</label><label class="check" title="Mặc định: nếu font đã có Ơ Ư thì lấy luôn chữ đó rồi ghép dấu thanh của O U sang. Chỉ bật khi font chưa có Ơ Ư và bạn muốn dựng râu từ bộ dấu."><input id="hornChk" type="checkbox">Vẽ râu cho Ơ Ư</label></span></div>
       <div class="bar">
         <div class="optpair"><div class="optrow"><span class="optl ico" role="img" aria-label="Khoảng cách dấu" title="Khoảng cách dấu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 6.6 12 3.4l3.4 3.2"/><path d="M12 8.2v6M10.2 10 12 8.2l1.8 1.8M10.2 12.4 12 14.2l1.8-1.8"/><rect x="6" y="16.4" width="12" height="4.6" rx="1.6"/></svg></span><span id="gapSeg" class="chips seg" role="group" aria-label="Khoảng cách dấu"><button type="button" class="chip" data-v="1" aria-pressed="true" title="Dấu sát chữ">Sát</button><button type="button" class="chip" data-v="2" aria-pressed="false" title="Cách 2 đơn vị">2</button><button type="button" class="chip" data-v="3" aria-pressed="false" title="Cách 3 đơn vị">3</button></span><select id="gap" hidden><option value="1">1 (sát)</option><option value="2">2</option><option value="3">3</option></select></div>
+        <div class="optrow" id="dRow"><span class="optl" title="D = khoảng cách từ chân dấu sắc (chữ thường) tới đường x-height; mọi khoảng cách dấu tính theo D">D</span><input id="dRange" type="range" min="10" max="250" step="1" value="70" aria-label="D, khoảng cách dấu sắc tới x-height (phần nghìn em)"><output id="dVal" for="dRange"></output><button id="dAuto" type="button" class="ib" title="Đo lại D từ các chữ có dấu sẵn của font" aria-label="Tự đo D">Tự đo</button></div>
         <div class="optrow"><span class="optl ico" role="img" aria-label="Dấu thanh trên mũ/trăng" title="Dấu thanh trên mũ/trăng"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.6 3.8 10.4 8"/><path d="M6.8 14 10 10.8l3.2 3.2"/><path d="M14.6 8h5M17.6 5.6 20 8l-2.4 2.4"/><path d="M5.5 20h8.5"/></svg></span><span id="toneSeg" class="chips seg" role="group" aria-label="Dấu thanh trên mũ/trăng"><button type="button" class="chip" data-v="stack" aria-pressed="true" title="Dấu thanh chồng lên trên mũ/trăng">Chồng lên</button><button type="button" class="chip" data-v="side" aria-pressed="false" title="Dấu thanh lệch sang phải mũ/trăng">Lệch phải</button></span><select id="tonePos" hidden><option value="stack">chồng lên trên</option><option value="side">lệch sang phải</option></select></div></div>
       </div>
       <div class="bar"><button id="genBtn" type="button" class="fill">Dựng nhanh</button><button id="ungenBtn" type="button" style="margin-left:auto">Bỏ chữ đã dựng</button><span id="buildNote" class="note"></span></div>
@@ -9700,6 +9703,8 @@ const SPARE={circ:['̂','ˆ','^'],breve:['̆','˘'],horn:['̛'],grave:['̀','`']
 
 const has=(f,ch)=>f.cmap.has(ch.codePointAt(0));
 const contours=(f,ch)=>f.outline(f.cmap.get(ch.codePointAt(0))).map(c=>({on:c.on.slice(),pts:c.pts.map(p=>[Math.round(p[0]),Math.round(p[1])])}));
+// tâm theo trục nghiêng: x - s*y (s=0 thì là tâm thường)
+function axC(cs,s){const b=box(cs);return b.cx-(s||0)*(b.y0+b.y1)/2}
 function box(cs){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const k of cs)for(const [x,y] of k.pts){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}return{x0:a,y0:b,x1:c,y1:d,w:c-a,h:d-b,cx:(a+c)/2}}
 
 // Tự dò lưới pixel. Font pixel: (1) gần như mọi cạnh là đoạn thẳng ngang/dọc, (2) độ dài cạnh là bội số của một ô.
@@ -9872,22 +9877,38 @@ function metrics(f,u){
   return{xh,cap,stem};
 }
 // ---- Chữ gốc (i bỏ chấm) ----
+// Một số font (Playwrite) vẽ chữ hoa/thường CÓ dấu bằng dáng chữ khác chữ trơn (A trơn dạng thư pháp, Á À Â Ã dạng đơn giản).
+// Khi đó chữ mới dựng phải dùng đúng dáng của các chữ có dấu sẵn, nếu không Ả Ạ Ẽ Ọ trông khác hẳn Á É Ó: lấy chữ có dấu Latin-1 làm gốc, bỏ phần dấu.
+const SIBS={a:'áàâãä',e:'éèêë',o:'óòôõö',u:'úùûü',y:'ýÿ'},BASEC=new WeakMap();
 function baseOf(f,ch,m){
   if(ch==='i'){if(has(f,'ı'))return contours(f,'ı');const c=contours(f,'i'),low=c.filter(k=>box([k]).y0<m.xh*.98);return low.length?low:c}
-  return contours(f,ch);
-}
+  const plain=contours(f,ch),lo=ch.toLowerCase(),sibs=SIBS[lo];
+  if(!sibs||!plain.length)return plain;
+  let C=BASEC.get(f);if(!C)BASEC.set(f,C={});if(ch in C)return C[ch];
+  const up=ch!==lo,ref=up?m.cap:m.xh,pk=new Set(plain.map(key));let res=plain;
+  for(const x0 of sibs){const x=up?x0.toUpperCase():x0;if(x.length!==1||!has(f,x))continue;
+    const cs=contours(f,x),keep=cs.filter(k=>box([k]).y0<ref*.97);
+    if(!keep.length||keep.length===cs.length)continue;
+    if(keep.every(k=>pk.has(key(k))))continue; // cùng dáng với chữ trơn: giữ nguyên
+    res=keep;break}
+  return C[ch]=res}
 // ---- Lấy dấu từ chính font: từ glyph dựng sẵn, rồi tới dấu rời ----
 // Đo vị trí dấu ở mọi chữ có sẵn dấu này trong font (á é í ó ú ý...), lấy trung vị: nguồn để căn theo mắt cho chữ khác
 const TAN=new WeakMap();
-function fontTan(f){if(TAN.has(f))return TAN.get(f);// "|" trong nhiều font nghiêng vẫn đứng thẳng (Open Sans Italic), nên lấy góc lớn nhất trong | l I H
-  let t=0;for(const ch of ['|','l','I','H'])if(has(f,ch)){const v=Optical.slant(contours(f,ch).map(flat));if(Math.abs(v)>Math.abs(t))t=v}
+function fontTan(f){if(TAN.has(f))return TAN.get(f);
+  // nét đứng của l I H; chữ thư pháp có nét vòng/chân làm góc đo bị phóng đại nên lấy góc nhỏ nhất (gần nét thẳng nhất)
+  const vs=[];for(const ch of ['l','I','H'])if(has(f,ch))vs.push(Optical.slant(contours(f,ch).map(flat)));
+  if(!vs.length&&has(f,'|'))vs.push(Optical.slant(contours(f,'|').map(flat)));
+  vs.sort((a,b)=>Math.abs(a)-Math.abs(b));let t=vs.length?vs[0]:0;
+  // một chữ đo ra đứng (vd. H của Charm) nhưng hai chữ kia cùng nghiêng như nhau: tin hai chữ kia
+  if(vs.length===3&&Math.abs(t)<.03&&Math.abs(vs[1])>.08&&vs[1]*vs[2]>0&&Math.abs(vs[2]-vs[1])<.06)t=vs[1];
   TAN.set(f,t);return t}
 function learnOptical(f,role,upper,m,markW){
   const items=[];
   for(let ch of REFS[role]){
     if(upper)ch=ch.toUpperCase();const b=ch.normalize('NFD')[0];
     if(!has(f,ch)||!has(f,b))continue;
-    const keys=new Set(contours(f,b).map(key)),extra=contours(f,ch).filter(c=>!keys.has(key(c))),sets=clusters(extra);
+    const keys=new Set(baseOf(f,b,m).map(key)),extra=contours(f,ch).filter(c=>!keys.has(key(c))),sets=clusters(extra);
     if(sets.length!==1||!extra.length)continue;
     if(typeof window!=='undefined'&&window.VH_HOLDOUT&&window.VH_HOLDOUT.includes(b))continue; // chỉ để đo thử: giấu bớt chữ mẫu
     const s=box(sets[0]);items.push({polys:baseOf(f,b,m).map(flat),ref:upper?m.cap:m.xh,y0:s.y0,cx:s.cx,ch:b});
@@ -9898,7 +9919,7 @@ function fromFont(f,role,upper,m){
   for(let ch of REFS[role]){
     if(upper)ch=ch.toUpperCase();const b=ch.normalize('NFD')[0];
     if(!has(f,ch)||!has(f,b))continue;
-    const all=contours(f,b),keys=new Set(all.map(key)),extra=contours(f,ch).filter(c=>!keys.has(key(c))),sets=clusters(extra);
+    const all=baseOf(f,b,m),keys=new Set(all.map(key)),extra=contours(f,ch).filter(c=>!keys.has(key(c))),sets=clusters(extra);
     if(sets.length!==1||!extra.length)continue;
     const bb=box(baseOf(f,b,m)),s=box(sets[0]);
     // vị trí tương đối so với chữ gốc, để chữ mới đặt dấu giống thiết kế sẵn có
@@ -9936,7 +9957,8 @@ function context(f,opt){
     return cache[k]=r};
   const optical=opt.optical!==false&&!u.pixel;
   const tan=optical?fontTan(f):0;
-  return{u,m,step,gap,mark,custom,pad,f,optical,tan};
+  const rules=opt.rules!==false&&!u.pixel,R=rules?calibRef(f,u):null,kD=rules&&opt.D>0?opt.D*f.upm/1000/R.auto:1;
+  return{u,m,step,gap,mark,custom,pad,f,optical,tan,rules,R,kD,Dd:rules?R.auto*.9*kD:0,D:rules?R.auto*kD:0,gk:[1,1.25,1.5][(opt.gap||1)-1]||1,s:rules?fontTan(f):0,lg:{},cb:{}};
 }
 // đặt một bộ dấu để tâm ngang = cx, đáy = y
 // đáy chỗ hõm của trăng: đỉnh mực tại cột giữa (cung chữ U, hai tay nằm xa tâm nên cột giữa chỉ có phần đáy cung)
@@ -9950,18 +9972,241 @@ function minDist(A,B){
     const[x1,y1]=c[i],[x2,y2]=c[(i+1)%n],dx=x2-x1,dy=y2-y1,L=dx*dx+dy*dy;
     let t=L?((x-x1)*dx+(y-y1)*dy)/L:0;t=t<0?0:t>1?1:t;const d=Math.hypot(x-(x1+t*dx),y-(y1+t*dy));if(d<best)best=d}}};
   seg(pa,B.map(flat));seg(pb,A.map(flat));return best}
-// đặt dấu thanh vào hõm trăng (hỏi lệch phải 10% bề rộng trăng): sắc/huyền/hỏi lấy chân dấu (điểm thấp nhất) làm mốc ở tâm trăng, hạ sâu nhất có thể
-// mà khoảng cách gần nhất tới trăng vẫn >= clear; ngã (không có chân) lấy tâm hộp. Dấu rộng hơn hõm tự nâng lên.
-function inHollow(c,set,mark,mb,clear,role){
+// Hạ dấu thanh xuống sâu nhất có thể mà khoảng cách gần nhất tới các nét cản (mũ/trăng/thân chữ) vẫn >= clear.
+// Chân dấu (điểm thấp nhất) lấy làm mốc ngang tại tx; ngã (không có chân) lấy tâm hộp.
+function sinkTone(c,set,obst,tx,clear,role){
   const s=box(set),P=set.flatMap(flat);let ax=s.cx;
-  if(role!=='tilde'){const low=Math.min(...P.map(p=>p[1])),L=P.filter(p=>p[1]<=low+s.h*.06);ax=L.reduce((a,p)=>a+p[0],0)/L.length}
-  const dx=c.step(mb.cx-ax+(role==='hook'?mb.w*.1:0)),h=c.u.pixel?c.u.unit:Math.max(1,c.f.upm/250),top=hollowFloor(mark,mb.cx)+c.f.upm*.3;
+  const px=c.u.pixel,U=c.u.unit;
+  if(role!=='tilde'){const low=Math.min(...P.map(p=>p[1])),L=P.filter(p=>p[1]<=low+(px?U*.5:s.h*.06));
+    // font pixel: chân dấu = giữa hàng ô thấp nhất (đếm theo ô, không lấy trung bình); font thường: trung bình điểm thấp
+    ax=px?(Math.min(...L.map(p=>p[0]))+Math.max(...L.map(p=>p[0])))/2:L.reduce((a,p)=>a+p[0],0)/L.length}
+  // font pixel: dịch đúng số nguyên ô, làm tròn nửa ô lên (không phụ thuộc sai số số thực)
+  const dx=px?Math.floor((tx-ax)/U+.5+1e-6)*U:c.step(tx-ax),h=c.u.pixel?c.u.unit:Math.max(1,c.f.upm/250),top=box(obst).y1+c.f.upm*.3;
   const at=y=>shift(set,dx,c.step(y-s.y0));let best=at(top);
-  for(let y=top;y>=s.y0-c.f.upm*.1;y-=h){const t=at(y);if(minDist(t,mark)<clear)break;best=t}
+  for(let y=top;y>=s.y0-c.f.upm*.1;y-=h){const t=at(y);if(minDist(t,obst)<clear)break;best=t}
   return best}
+// trăng: dấu thanh vào hõm (hỏi lệch phải 10% bề rộng trăng)
+const inHollow=(c,set,mark,mb,clear,role)=>sinkTone(c,set,mark,mb.cx+(role==='hook'?mb.w*.1:0),clear,role);
+// mũ (tính theo bề rộng mũ): sắc lệch phải; huyền nằm song song cạnh phải của mũ (chân huyền ở cuối cạnh phải); hỏi chếch góc trên phải; ngã ngay giữa
+const CIRC_K={acute:.36,grave:.6,hook:.45,tilde:0};
+// khoảng cách tối thiểu tới mũ (x khoảng giãn): huyền và hỏi để thoáng hơn sắc/ngã
+const CIRC_CLEAR={acute:1,grave:1.5,hook:1,tilde:.8};
+const circClear=(u,gap,role)=>u.pixel?u.unit:Math.max(gap*(CIRC_CLEAR[role]||.6),1);
+const onCirc=(c,set,obst,mb,clear,role)=>sinkTone(c,set,obst,mb.cx+(CIRC_K[role]||0)*mb.w,clear,role);
 const place=(c,set,cx,y)=>{const s=box(set);return shift(set,c.step(cx-s.cx),c.step(y-s.y0))};
+
+// ===================== Quy tắc đặt dấu theo D (docs/QUY-TAC-DAT-DAU.md) =====================
+// D = đường kính chấm chữ i. Mọi khoảng cách tính theo D. Đo trên hình đã bẻ thẳng (x' = x - s*y), dấu chỉ được dời, không méo.
+function measureD(f,u){
+  if(u&&u.pixel)return u.unit;
+  const dot=ch=>{if(!has(f,ch))return 0;const cs=contours(f,ch);if(cs.length<2)return 0;
+    const t=cs.map(c=>box([c])).sort((a,b)=>b.y0-a.y0)[0];return(t.w+t.h)/2};
+  for(const ch of ['i','j']){const d=dot(ch);if(d>0)return d}
+  for(const ch of '.!:;'){if(has(f,ch)){const t=contours(f,ch).map(c=>box([c])).sort((a,b)=>a.y0-b.y0)[0];if(t)return(t.w+t.h)/2}}
+  return f.upm*.07;
+}
+const polysOf=(set,s)=>set.map(c=>{const P=flat(c);return s?P.map(([x,y])=>[x-s*y,y]):P});
+const bbP=Ps=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const P of Ps)for(const[x,y]of P){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  return{x0,y0,x1,y1,w:x1-x0,h:y1-y0,cx:(x0+x1)/2,cy:(y0+y1)/2}};
+const mvP=(Ps,dx,dy)=>Ps.map(P=>P.map(([x,y])=>[x+dx,y+dy]));
+const meanOf=(a,i)=>a.reduce((t,p)=>t+p[i],0)/a.length;
+function distP(A,B){let best=Infinity;
+  const one=(P1,Q)=>{for(const[x,y]of P1)for(const c of Q){const n=c.length;for(let i=0;i<n;i++){
+    const[x1,y1]=c[i],[x2,y2]=c[(i+1)%n],dx=x2-x1,dy=y2-y1,L=dx*dx+dy*dy;
+    let t=L?((x-x1)*dx+(y-y1)*dy)/L:0;t=t<0?0:t>1?1:t;const d=Math.hypot(x-(x1+t*dx),y-(y1+t*dy));if(d<best)best=d}}};
+  one(A.flat(),B);one(B.flat(),A);return best}
+// đỉnh mực tại cột x (đáy trên của trăng = mặt trong của cung)
+const colTop=(Ps,x)=>{let top=-Infinity;for(const P of Ps){const n=P.length;for(let i=0;i<n;i++){let[xa,ya]=P[i],[xb,yb]=P[(i+1)%n];
+  if(xa>xb){[xa,xb]=[xb,xa];[ya,yb]=[yb,ya]}if(x<xa||x>xb||xa===xb)continue;top=Math.max(top,ya+(yb-ya)*(x-xa)/(xb-xa))}}return top};
+// các khoảng mực cắt ngang tại độ cao y
+const spans=(Ps,y)=>{const xs=[];for(const P of Ps){const n=P.length;for(let i=0;i<n;i++){const[xa,ya]=P[i],[xb,yb]=P[(i+1)%n];
+  if((ya<=y&&yb>y)||(yb<=y&&ya>y))xs.push(xa+(y-ya)*(xb-xa)/(yb-ya))}}xs.sort((a,b)=>a-b);const o=[];for(let i=0;i+1<xs.length;i+=2)o.push([xs[i],xs[i+1]]);return o};
+// hình dạng của dấu: điểm chân (thấp nhất), đầu (cao nhất), hộp
+function anat(Ps){const b=bbP(Ps),pts=Ps.flat(),t=Math.max(b.h*.06,1),foot=pts.filter(p=>p[1]<=b.y0+t),head=pts.filter(p=>p[1]>=b.y1-t);
+  return{b,foot:[meanOf(foot,0),b.y0],head:[meanOf(head,0),b.y1]}}
+// kéo dấu dọc hướng n từ xa lại gần điểm Q cho tới khi cách vật cản đúng g (anchor: điểm neo trên dấu)
+function roll(M,anchor,Q,n,obst,g,tmax,step){
+  const at=t=>mvP(M,Q[0]+n[0]*t-anchor[0],Q[1]+n[1]*t-anchor[1]);
+  let best=at(tmax),last=tmax;
+  for(let t=tmax;t>=-tmax;t-=step){const m=at(t);if(distP(m,obst)<g)break;best=m;last=t}
+  for(let t=last;t>=last-step;t-=1){const m=at(t);if(distP(m,obst)<g)break;best=m}
+  return best}
+// đổi kết quả từ không gian đã bẻ thẳng về toạ độ thật: (dx', dy') -> (dx' + s*dy', dy')
+const unshear=(shape,s,M0,M1)=>{const dx=M1[0][0][0]-M0[0][0][0],dy=M1[0][0][1]-M0[0][0][1];return shift(shape,dx+s*dy,dy)};
+// hình học chữ gốc (đã bẻ thẳng), nhớ theo chữ
+function letterGeo(c,b){
+  if(c.lg[b])return c.lg[b];
+  const s=c.s,body=baseOf(c.f,b,c.m),Ps=polysOf(body,s),bb=bbP(Ps),pts=Ps.flat(),tol=Math.max(bb.h*.04,1);
+  const top=pts.filter(p=>p[1]>=bb.y1-tol),bot=pts.filter(p=>p[1]<=bb.y0+tol);
+  const apexX=meanOf(top,0),botX=meanOf(bot,0),topW=Math.max(...top.map(p=>p[0]))-Math.min(...top.map(p=>p[0]));
+  const up=b!==b.toLowerCase(),oc=has(c.f,up?'O':'o')?contours(c.f,up?'O':'o'):null,oW=oc?box(oc).w:bb.w;
+  const sp=spans(Ps,bb.y0+bb.h*.5).sort((p,q)=>(q[1]-q[0])-(p[1]-p[0]))[0],stemX=sp?(sp[0]+sp[1])/2:bb.cx;
+  // font nghiêng nhiều (vd. Playwrite): tâm chữ lấy ở phần ĐẦU chữ (1/3 trên, trong không gian đã bẻ thẳng) vì tâm cả hộp bị lệch bởi nét chân/đuôi
+  const tp=pts.filter(p=>p[1]>=bb.y1-bb.h*.35),topCx=Math.abs(s)>.12&&tp.length?(Math.min(...tp.map(p=>p[0]))+Math.max(...tp.map(p=>p[0])))/2:bb.cx;
+  const g={Ps,bb,apexX,botX,oW,stemX,topCx,pointed:topW<bb.w*.25,alpha:b==='a'&&oW>0&&bb.w/oW>=.93,obst:Ps};
+  if('uyUY'.includes(b)){ // đường gióng vô hình: nối tâm hai đầu chữ, coi như nắp đậy lòng chữ
+    const side=a=>{const q=pts.filter(a),yt=Math.max(...q.map(p=>p[1])),t=q.filter(p=>p[1]>=yt-tol);return[meanOf(t,0),yt]};
+    const L=side(p=>p[0]<bb.cx),R=side(p=>p[0]>=bb.cx);
+    g.line=[L,R];g.lineMid=(L[0]+R[0])/2;g.obst=[...Ps,[L,R,[R[0],R[1]-1],[L[0],L[1]-1]]]}
+  return c.lg[b]=g}
+const TONE_G={acute:1,grave:1,hook:.9,tilde:1};
+// Phân tích 7 font thật (Lora, Liberation, DejaVu, Roboto, Open Sans...): người thiết kế đặt dấu ở một độ cao KHÔNG ĐỔI so với đường chuẩn
+// (x-height cho chữ thường, cap-height cho chữ hoa), giống nhau ở e, o, u, y (chênh dưới 0,3% em); khoảng cách ngắn nhất tới chữ thì
+// thay đổi theo hình chữ (chữ tròn, chữ hở, dấu rộng) nên đo theo nó sẽ lúc gần lúc xa. Vì vậy: đáy dấu = đường chuẩn + khoảng hở
+// của (chữ thường/hoa, loại dấu), cộng độ lệch riêng của chữ gốc (vd. a cao hơn e, o ở Lora). Nặng: đỉnh chấm cách đường chân chữ
+// một đoạn không đổi. Số liệu lấy từ chính chữ có sẵn của font; thiếu thì suy từ dấu sắc theo tỉ lệ đo được.
+const RATIO={grave:1,hook:.95,tilde:1.3,circ:1.02,breve:1.3};
+const CALR=new WeakMap();
+function calibRef(f,u){
+  if(CALR.has(f))return CALR.get(f);
+  const m=metrics(f,u),sx=fontTan(f),S={lower:{},upper:{}},N={lower:{},upper:{}},MC={acute:'\u0301',grave:'\u0300',hook:'\u0309',tilde:'\u0303',circ:'\u0302',breve:'\u0306'};
+  for(const up of [false,true])for(const b0 of 'aeiouy'){const b=up?b0.toUpperCase():b0;if(!has(f,b))continue;
+    const base=baseOf(f,b,m),keys=new Set(base.map(key));
+    for(const role in MC){
+      if(role==='breve'&&b0!=='a'||role==='circ'&&!'aeo'.includes(b0))continue;
+      const ch=(b+MC[role]).normalize('NFC');if(ch.length!==1||!has(f,ch))continue;
+      const all=contours(f,ch),ex=all.filter(k=>!keys.has(key(k)));
+      if(!ex.length||all.length!==base.length+ex.length||clusters(ex).length!==1)continue;
+      const y0=Math.min(...polysOf(ex,sx).flat().map(p=>p[1])),g=y0-(up?m.cap:m.xh);
+      if(!(g>0&&g<f.upm*.3))continue;
+      ((S[up?'upper':'lower'][role]=S[up?'upper':'lower'][role]||{})[b]=g);
+      ((N[up?'upper':'lower'][role]=N[up?'upper':'lower'][role]||{})[b]=distP(polysOf(ex,sx),polysOf(base,sx)))}}
+  const med=a=>{a=a.slice().sort((x,y)=>x-y);return a[(a.length-1)>>1]}; // trung vị dưới: nghiêng về phía sát
+  const g={lower:{},upper:{}},off={};
+  for(const cs of ['lower','upper'])for(const r in S[cs])g[cs][r]=med(Object.values(S[cs][r]));
+  // độ lệch riêng của từng chữ gốc so với trung vị (chỉ lấy từ loại dấu có từ 2 chữ mẫu, và chữ có từ 2 loại dấu)
+  for(const cs of ['lower','upper']){const per={};
+    for(const r in S[cs]){const v=Object.keys(S[cs][r]);if(v.length>=2)for(const b of v)(per[b]=per[b]||[]).push(S[cs][r][b]-g[cs][r])}
+    for(const b in per)if(per[b].length>=2){const o=med(per[b]);if(Math.abs(o)>f.upm*.004)off[b]=o}
+    for(const r in S[cs])g[cs][r]=med(Object.entries(S[cs][r]).map(([b,v])=>v-(off[b]||0)))}
+  const dd=measureD(f,u)*.72,ac=g.lower.acute||(g.lower.grave)||(g.lower.tilde?g.lower.tilde/RATIO.tilde:0)||(g.lower.circ?g.lower.circ/RATIO.circ:0)||dd;
+  g.lower.acute=g.lower.acute||ac;
+  for(const r in RATIO)g.lower[r]=g.lower[r]||ac*RATIO[r];
+  for(const r in g.lower)g.upper[r]=g.upper[r]||g.lower[r]*.8;
+  // hỏi, ngã đơn: theo tài liệu .9 lần khoảng cách dấu sắc (không lấy số đo của font, tránh ngã bị nâng cao)
+  for(const cs of ['lower','upper'])for(const r of ['hook','tilde'])g[cs][r]=g[cs].acute*.9;
+  // khoảng cách gần nhất tới chữ (đo bằng mắt): MỘT số cho mỗi (chữ thường/hoa, loại dấu), trung vị trên các chữ gốc, không chép riêng từng chữ
+  const n={lower:{},upper:{}};
+  for(const cs of ['lower','upper'])for(const r in N[cs])n[cs][r]=med(Object.values(N[cs][r]));
+  const na=n.lower.acute||n.lower.grave||(n.lower.circ?n.lower.circ/RATIO.circ:0)||measureD(f,u)*.72;
+  n.lower.acute=na;
+  for(const r in RATIO)n.lower[r]=n.lower[r]||na*RATIO[r];
+  for(const r in n.lower)n.upper[r]=n.upper[r]||n.lower[r]*.8;
+  // MỘT số D cho mỗi (chữ thường/hoa) = khoảng cách dấu sắc; mọi loại dấu khác suy từ D theo hệ số của tài liệu, không lấy số đo riêng của font
+  n.upper.acute=n.lower.acute; // tài liệu chỉ có một D cho cả chữ hoa lẫn thường (b34-b39 lấy số đo riêng của chữ hoa làm chữ hoa sát hơn)
+  for(const cs of ['lower','upper']){const D=n[cs].acute;Object.assign(n[cs],{grave:D,hook:.9*D,tilde:.9*D,circ:.8*D,breve:.9*D})}
+  return CALR.set(f,{g,n,off,auto:na,dot:g.lower.acute*.9}).get(f)}
+// dấu đơn: mũ, trăng, dấu thanh trên chữ gốc b; dấu nặng lăn từ dưới lên
+function ruleSingle0(c,role,shape,b,upper){
+  const s=c.s,L=letterGeo(c,b),M=polysOf(shape,s),A=anat(M),fam='uyUY'.includes(b),R=c.R,k=c.kD*c.gk;
+  let tx,anchor,ty;
+  if(role==='dot'){ // chấm nặng: đỉnh chấm cách đường chân chữ một đoạn không đổi
+    anchor=[A.b.cx,A.b.y1];ty=-R.dot*k;
+    tx='oOe'.includes(b)||L.alpha?L.botX:'iI'.includes(b)?L.stemX:fam?L.lineMid:L.bb.cx;
+    let M1=mvP(M,tx-anchor[0],ty-anchor[1]);
+    if(b==='y'&&L.bb.y0<-R.dot){ // ỵ: cùng độ sâu với ạ, đặt sang phải đuôi y (cách đuôi .75 độ sâu)
+      const tmax=L.bb.w+A.b.w+L.bb.h,step=Math.max(R.dot*.05,2);
+      M1=roll(M1,[A.b.cx,A.b.cy],[L.bb.x1,A.b.cy+ty-anchor[1]],[1,0],L.obst,.75*R.dot*k,tmax,step)}
+    return unshear(shape,s,M,M1)}
+  if(role==='circ'||role==='breve'){tx=L.topCx;anchor=[A.b.cx,A.b.y0]}
+  else{anchor=role==='acute'?A.foot:[A.b.cx,A.b.y0];
+    tx=role!=='acute'?L.topCx:'oO'.includes(b)?L.apexX:'iI'.includes(b)?L.stemX:fam?L.lineMid:b==='A'&&L.pointed?L.apexX:L.topCx-.10*L.oW}
+  const ref=upper?c.m.cap:c.m.xh;
+  // lăn thẳng đứng từ trên xuống tới khi khoảng cách gần nhất tới chữ (kể cả đường gióng) còn đúng n
+  const cs=upper?'upper':'lower',n=(fam&&role!=='circ'&&role!=='breve'?R.n[cs].acute*(role==='tilde'?.8:.6):R.n[cs][role]*(b==='a'&&!L.alpha&&role!=='circ'&&role!=='breve'?.8:1))*k*(upper&&Math.abs(s)>.08&&(role==='circ'||role==='breve')?.5:1),tmax=A.b.h+4*n+c.f.upm*.05; // font nghiêng: mũ, trăng chữ hoa sát thân chữ hơn
+  return unshear(shape,s,M,roll(M,[tx-(tx-anchor[0]),A.b.y0],[tx,ref],[0,1],L.obst,n,tmax,Math.max(n*.05,1)))}
+// mô-men diện tích của bộ nét (trọng tâm + mô-men bậc hai), lỗ trong tự trừ nhờ chiều vẽ ngược
+function moments(Ps){let A=0,X=0,Y=0,XX=0,YY=0,XY=0;for(const P of Ps){const n=P.length;for(let i=0;i<n;i++){const[x0,y0]=P[i],[x1,y1]=P[(i+1)%n],k=x0*y1-x1*y0;
+  A+=k;X+=(x0+x1)*k;Y+=(y0+y1)*k;XX+=(x0*x0+x0*x1+x1*x1)*k;YY+=(y0*y0+y0*y1+y1*y1)*k;XY+=(x0*y1+2*x0*y0+2*x1*y1+x1*y0)*k}}
+  if(!A)return null;const cx=X/(3*A),cy=Y/(3*A);return{cx,cy,xx:XX/(6*A)-cx*cx,yy:YY/(6*A)-cy*cy,xy:XY/(12*A)-cx*cy}}
+// giữ phần bên phải đường x = x0
+const clipRight=(Ps,x0)=>Ps.map(P=>{const o=[],n=P.length;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],ia=a[0]>=x0,ib=b[0]>=x0;
+  if(ia)o.push(a);if(ia!==ib)o.push([x0,a[1]+(b[1]-a[1])*(x0-a[0])/(b[0]-a[0])])}return o}).filter(P=>P.length>2);
+// trục xương của dấu: đi qua trọng tâm, theo hướng dài nhất của hình (không lấy điểm thấp/cao nhất: đầu tròn hay đầu vát làm trục lệch)
+function spine(Ps){const m=moments(Ps);if(!m)return null;const h=(m.xx-m.yy)/2,r=Math.hypot(h,m.xy),mid=(m.xx+m.yy)/2;
+  if(mid+r<1.4*(mid-r))return null; // gần tròn/vuông: không có trục rõ
+  const a=.5*Math.atan2(m.xy,h),k=Math.sin(a)<0?-1:1;return{c:[m.cx,m.cy],d:[k*Math.cos(a),k*Math.sin(a)]}}
+// khoảng cách từ BỀ SÁT của dấu (1/3 số điểm viền gần nhất, rải đều) tới mũ/trăng: trung bình và nhỏ nhất
+const CIRC_GAP=.8; // khoảng cách trung bình (x D) từ bề sát của dấu thanh tới mũ
+function faceGap(M,obst,D){const st=Math.max(D/10,2),ds=[];
+  for(const P of M){const n=P.length;for(let i=0;i<n;i++){const a=P[i],b=P[(i+1)%n],k=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/st));
+    for(let j=0;j<k;j++){const x=a[0]+(b[0]-a[0])*j/k,y=a[1]+(b[1]-a[1])*j/k;let best=Infinity;
+      for(const c of obst){const m=c.length;for(let e=0;e<m;e++){const[x1,y1]=c[e],[x2,y2]=c[(e+1)%m],dx=x2-x1,dy=y2-y1,L=dx*dx+dy*dy;
+        let t=L?((x-x1)*dx+(y-y1)*dy)/L:0;t=t<0?0:t>1?1:t;best=Math.min(best,Math.hypot(x-x1-t*dx,y-y1-t*dy))}}
+      ds.push(best)}}}
+  ds.sort((p,q)=>p-q);const f=ds.slice(0,Math.max(1,Math.ceil(ds.length/3)));return{min:f[0],mean:f.reduce((t,v)=>t+v,0)/f.length}}
+// dấu thanh kép trên mũ (đo theo cạnh phải mũ) hoặc trên trăng (đo dọc từ đáy trên của trăng)
+function ruleDouble(c,role,shape,mk,body,upper,breve){
+  const D=c.Dd*c.gk,s=c.s,M=polysOf(shape,s),A=anat(M),mkP=polysOf(mk,s),bodyP=polysOf(body,s),mb=bbP(mkP);
+  let M1,guardN=[0,1];
+  if(breve){
+    const fy=colTop(mkP,mb.cx);let tx=mb.cx,ty;
+    if(role==='acute'||role==='grave'){tx+=(role==='acute'?-.2:Math.abs(s)>.08?.8:.2)*D-A.foot[0];ty=fy+.7*D-A.b.y0} // sắc nhích trái, huyền nhích phải
+    else if(role==='hook'){tx-=(A.b.cx+A.foot[0])/2;ty=fy+.55*D-A.b.y0}
+    else{tx-=A.b.cx;ty=fy+1.1*D-A.b.y0}
+    M1=mvP(M,tx,ty);
+  }else{
+    const pts=mkP.flat(),top=pts.filter(p=>p[1]>=mb.y1-mb.h*.04),rt=pts.filter(p=>p[0]>=mb.x1-mb.w*.03);
+    const Ax=meanOf(top,0),Ay=mb.y1,Rx=mb.x1,Ry=meanOf(rt,1),Mx=(Ax+Rx)/2,My=(Ay+Ry)/2,len=Math.hypot(Rx-Ax,Ry-Ay)||1;
+    const e=[(Rx-Ax)/len,(Ry-Ay)/len],nr=[-e[1],e[0]],tmax=mb.h*3+A.b.h+4*c.D,step=Math.max(c.D*.08,2);
+    if(role==='acute'){ // trục dấu đi qua trung điểm cạnh phải, đáy dấu cách trung điểm đó .8D
+      const dh=[A.head[0]-A.foot[0],A.head[1]-A.foot[1]],dl=Math.hypot(dh[0],dh[1])||1,F=[Mx+.8*D*dh[0]/dl,My+.8*D*dh[1]/dl];
+      M1=mvP(M,F[0]-A.foot[0],F[1]-A.foot[1]);guardN=nr;
+      // trục xương đi ĐÚNG qua giữa xương cạnh phải mũ (trọng tâm nửa phải); giữ khoảng hở tới mũ, chỉ trượt dấu dọc trục
+      const ax=spine(M),arm=moments(clipRight(mkP,Ax));
+      if(ax&&arm&&ax.d[1]>0){const Q=[arm.cx,arm.cy],gap=Math.max(distP(M1,mkP),.3*D);
+        M1=roll(M,ax.c,Q,ax.d,mkP,gap,tmax,step);guardN=ax.d}
+    }else if(role==='grave'){M1=roll(M,[A.b.cx,A.b.cy],[Mx,My],nr,mkP,.8*D,tmax,step);guardN=nr}
+    else if(role==='hook'){const a=(upper?40:45)*Math.PI/180,n=[Math.cos(a),Math.sin(a)];M1=roll(M,[A.b.cx,A.b.cy],[Mx,My],n,mkP,.6*D,tmax,step);guardN=n}
+    else M1=roll(M,[A.b.cx,A.b.y0],[mb.cx,mb.y1],[0,1],mkP,.55*D,tmax,step);
+  }
+  // kiểm lại lần cuối: bề sát của dấu thanh không được gần mũ/trăng quá, thiếu thì đẩy ra theo hướng đặt dấu
+  for(let i=0;i<200;i++){const g=faceGap(M1,mkP,D);const want=breve?(role==='hook'?.5:.8):CIRC_GAP;if(g.mean>=want*D&&g.min>=(want-(role==='hook'&&breve?.2:.25))*D)break;M1=mvP(M1,guardN[0]*2,guardN[1]*2)}
+  // trên mũ: khoảng hở đặt ĐÚNG mức, đang xa hơn thì kéo lại gần
+  if(!breve)for(let i=0;i<200;i++){const M2=mvP(M1,-guardN[0]*2,-guardN[1]*2),g=faceGap(M2,mkP,D);
+    if(g.mean<CIRC_GAP*D||g.min<.25*D||distP(M2,bodyP)<.3*D)break;M1=M2}
+  // hai dấu trên một chữ luôn cách nhau tối thiểu .3D
+  for(let i=0;i<300&&distP(M1,bodyP)<.3*D;i++)M1=mvP(M1,guardN[0]*2,guardN[1]*2);
+  const out=unshear(shape,s,M,M1);
+  // dấu ngã nằm thẳng trục giữa với mũ/trăng bên dưới (kể cả font nghiêng)
+  return role==='tilde'?shift(out,Math.round((breve?axC(mk,s):apexAxis(mk,s))-axC(out,s)),0):out}
+// Trăng đặt cùng trục giữa với mũ có sẵn của font trên cùng chữ (Ă thẳng trục với Â), kể cả font nghiêng
+// trục của đỉnh mũ (đã bẻ thẳng): mũ không đối xứng thì mắt nhìn theo đỉnh, không theo khung bao
+function apexAxis(set,s){const Ps=polysOf(set,s||0),b=bbP(Ps);return meanOf(Ps.flat().filter(p=>p[1]>=b.y1-b.h*.04),0)}
+// đặt đỉnh mũ đúng trục của mũ có sẵn (cũng là trục của trăng)
+function toApex(c,set,B){const ch=(B+'\u0302').normalize('NFC');if(ch.length!==1||!has(c.f,ch))return set;
+  const ex=extraOf(c.f,ch,baseOf(c.f,B,c.m));if(!ex.length||clusters(ex).length!==1)return set;
+  const s=c.s||0;return shift(set,Math.round(axC(ex,s)-apexAxis(set,s)),0)}
+function ruleSingle(c,role,shape,b,upper){
+  const out=ruleSingle0(c,role,shape,b,upper);
+  if((role!=='breve'&&role!=='circ')||!out)return out; // mũ và trăng cùng một trục trên mỗi chữ
+  const B=upper?b.toUpperCase():b,ch=(B+'\u0302').normalize('NFC');
+  if(role==='circ')return toApex(c,out,B);
+  if(ch.length!==1||!has(c.f,ch))return out;
+  const ex=extraOf(c.f,ch,baseOf(c.f,B,c.m));if(!ex.length||clusters(ex).length!==1)return out;
+  return shift(out,Math.round(axC(ex,c.s||0)-axC(out,c.s||0)),0)}
+// Dấu thanh kép: người thiết kế dùng MỘT quan hệ cố định giữa dấu thanh và mũ/trăng cho mọi chữ (ấ ế ố giống hệt nhau ở mọi font đã đo).
+// Lấy quan hệ đó từ chữ có sẵn của font; không có thì tính một lần bằng quy tắc hình học trên chữ mẫu (a/A) rồi dùng lại cho mọi chữ.
+// Toạ độ chuẩn hoá theo bề rộng mũ/trăng (1000 = 1 bề rộng), gốc = giữa-đỉnh mũ/trăng (cùng dạng với "~combo" của SVG căn sẵn).
+const MKC={circ:'\u0302',breve:'\u0306'},TNC={acute:'\u0301',grave:'\u0300',hook:'\u0309',tilde:'\u0303'};
+function comboOf(c,role,mark,upper){
+  const id=role+'@'+mark+(upper?'U':'L');if(id in c.cb)return c.cb[id];
+  // kích cỡ dấu thanh giữ nguyên (không co giãn theo bề rộng mũ, vì mũ trên Â/Ê/Ô có thể rộng khác nhau); chỉ TÂM dấu được chuẩn hoá theo bề rộng mũ
+  const norm=(cs,mb)=>{const W=mb.w/1000,tb=box(cs);return{cx:Math.round((tb.cx-mb.cx)/W),cy:Math.round((tb.y0+tb.h/2-mb.y1)/W),set:cs.map(k=>({on:k.on.slice(),pts:k.pts.map(([x,y])=>[Math.round(x-tb.cx),Math.round(y-tb.y0-tb.h/2)])}))}};
+  let cb=null;
+  for(const b0 of mark==='breve'?'a':'aeo'){const b=upper?b0.toUpperCase():b0,ch=(b+MKC[mark]+TNC[role]).normalize('NFC');
+    if(ch.length!==1||!has(c.f,ch)||!has(c.f,b))continue;
+    const keys=new Set(baseOf(c.f,b,c.m).map(key)),ex=contours(c.f,ch).filter(k=>!keys.has(key(k)));
+    if(ex.length!==2)continue;
+    ex.sort((p,q)=>box([p]).y0-box([q]).y0);const mb=box([ex[0]]),tb=box([ex[1]]);
+    if(role==='grave'&&tb.cx<mb.cx)continue; // huyền nằm bên trái mũ: theo tài liệu đặt bên phải nên không lấy
+    cb=norm([ex[1]],mb);break}
+  // không có chữ mẫu của font: để ruleDouble tính trực tiếp trên mũ/trăng của từng chữ (mũ rộng khác nhau giữa Â, Ê, Ô nên không dùng chung một toạ độ chuẩn hoá)
+  return c.cb[id]=cb}
+const rulePlaced=(c,role,mark,upper,mk)=>{const cb=comboOf(c,role,mark,upper);return cb?fromCombo(cb,box(mk)):null};
 function placeMark(c,role,r,b,bb,body){
   const {u,m,step,gap,pad}=c,own=r.dx!==undefined,s=box(r.set);
+  if(c.rules&&r.kind!=='own'&&role!=='horn')return ruleSingle(c,role,r.set,b,b!==b.toLowerCase());
   if(role==='horn')return own?shift(r.set,step(bb.x1+r.dx-s.x0),step(bb.y1+r.dy-s.y0)):shift(r.set,step(bb.x1+pad-s.x0-(u.pixel?0:m.stem*.5)),step(bb.y1+pad-s.y0-(u.pixel?u.unit:s.h*.6)));
   if(role==='dot'){const low=box(body).y0;
     if(b.toLowerCase()==='y'&&low<-gap)return shift(r.set,step(bb.x1+pad-s.x0),step(-gap-(s.h+pad)-s.y0));
@@ -10011,7 +10256,7 @@ const touches=(a,b)=>{const v=new Set(a.flatMap(c=>c.pts.map(p=>p.join())));retu
 function fromSibling(f,c,ch,toneRole){
   const d=[...ch.normalize('NFD')],comp=d.filter(x=>!(MARK[x]&&!['circ','breve','horn','dot'].includes(MARK[x]))).join('').normalize('NFC');
   if(!has(f,comp)||comp===ch)return null;
-  const b=d[0],under=contours(f,comp),mk=extraOf(f,comp,contours(f,b));if(!mk.length)return null;
+  const b=d[0],under=contours(f,comp),mk=extraOf(f,comp,baseOf(f,b,c.m));if(!mk.length)return null;
   const mb=box(mk),tone=c.mark(toneRole,b!==b.toLowerCase());if(!tone)return null;const s=box(tone.set);
   for(const mark of ['\u0301','\u0309','\u0303','\u0300']){
     const sib=(comp.normalize('NFD')+mark).normalize('NFC');if(sib===ch||!has(f,sib))continue;
@@ -10031,7 +10276,8 @@ function separate(c,mk,set){
 // Dấu thanh trên mũ/trăng học từ SVG đã căn sẵn: toạ độ chuẩn hoá theo bề rộng mũ (1000 = 1 bề rộng), gốc = giữa-đỉnh mũ
 const comboFor=(custom,tone,mark,upper)=>{const o=custom&&custom['~combo'];if(!o||!mark)return null;
   return o[tone+'@'+mark+(upper?'_U':'_L')]||o[tone+'@'+mark+(upper?'_L':'_U')]||null};
-const fromCombo=(cb,mb)=>{const W=mb.w/1000;return cb.set.map(c=>({on:c.on.slice(),pts:c.pts.map(([x,y])=>[Math.round(mb.cx+x*W),Math.round(mb.y1+y*W)])}))};
+const fromCombo=(cb,mb)=>{const W=mb.w/1000;if(cb.cx!==undefined){const X=mb.cx+cb.cx*W,Y=mb.y1+cb.cy*W;return cb.set.map(c=>({on:c.on.slice(),pts:c.pts.map(([x,y])=>[Math.round(X+x),Math.round(Y+y)])}))}
+  return cb.set.map(c=>({on:c.on.slice(),pts:c.pts.map(([x,y])=>[Math.round(mb.cx+x*W),Math.round(mb.y1+y*W)])}))};
 /** Dựng chữ Việt. opt: {unit, gap, tone:'stack'|'side', custom:{slot:contours}, replace} */
 function plan(f,opt){
   const c=context(f,opt),{u,m,step,gap,pad}=c,sources={},glyphs=new Map(),skipped=[],nomark={};
@@ -10093,6 +10339,7 @@ function plan(f,opt){
       const sib=!c.custom[slot(toneRole,upper)]&&!comboFor(c.custom,toneRole,roles.includes('circ')?'circ':'breve',upper)&&fromSibling(f,c,ch,toneRole);
       if(sib){
         let placed=sib.placed;
+        if(!placed&&opt.tone==='side')placed=c.rules?(rulePlaced(c,toneRole,roles.includes('breve')?'breve':'circ',upper,sib.mk)||ruleDouble(c,toneRole,c.mark(toneRole,upper).set,sib.mk,sib.under,upper,roles.includes('breve'))):onCirc(c,c.mark(toneRole,upper).set,sib.under,box(sib.mk),circClear(u,gap,toneRole),toneRole);
         if(!placed){const t=c.mark(toneRole,upper),s=box(t.set),mb=box(sib.mk);placed=separate(c,sib.mk,shift(t.set,step(mb.x1+pad+u.unit-s.x0),step(mb.y0+mb.h*.5-s.y0)))}
         sources[toneRole]=sources[toneRole]||'theo chữ cùng họ';
         glyphs.set(ch,finish(f,b,[...sib.under,...placed],u));continue;
@@ -10101,10 +10348,14 @@ function plan(f,opt){
     for(const role of ['horn','circ','breve','grave','hook','tilde','acute','dot'].filter(r=>roles.includes(r))){
       const tone=!['horn','circ','breve','dot'].includes(role);
       const cb=tone&&markBox&&comboFor(c.custom,role,roles.includes('circ')?'circ':'breve',upper);
+      if((role==='circ'||role==='breve')&&roles.includes('dot')&&roles.length===2){ // ộ ậ ệ ặ: mũ/trăng đúng như ô â ê ă
+        const nc=(b+(role==='circ'?'\u0302':'\u0306')).normalize('NFC');
+        if(nc.length===1&&has(f,nc)){const ex=extraOf(f,nc,base);
+          if(ex.length&&clusters(ex).length===1){sources[role]=sources[role]||'dấu của '+nc;const set=c.rules?ruleSingle(c,role,ex,b,upper):ex;markBox=box(set);markSet=set;out.push(...set);continue}}}
       const r=c.mark(role,upper);if(!r&&!cb){(nomark[role]=nomark[role]||[]).push(ch);continue chars}
       const s=r?box(r.set):null;let placed;sources[role]=sources[role]||(r&&!cb?r.src:'bạn căn sẵn cùng mũ/trăng');
       if(tone&&markBox){
-        placed=cb?fromCombo(cb,markBox):opt.tone==='side'&&roles.includes('breve')?inHollow(c,r.set,markSet,markBox,u.pixel?u.unit:Math.max(gap*.6,1),role):opt.tone==='side'?shift(r.set,step(markBox.x1+pad+Math.max(u.unit,gap*.5)-s.x0),step(markBox.y0+markBox.h*.5-s.y0))
+        placed=cb?fromCombo(cb,markBox):opt.tone==='side'&&c.rules&&r.kind!=='own'?(rulePlaced(c,role,roles.includes('breve')?'breve':'circ',upper,markSet)||ruleDouble(c,role,r.set,markSet,out,upper,roles.includes('breve'))):opt.tone==='side'&&roles.includes('breve')?inHollow(c,r.set,markSet,markBox,u.pixel?u.unit:Math.max(gap*(role==='grave'?1.2:.8),1),role):opt.tone==='side'?onCirc(c,r.set,out,markBox,circClear(u,gap,role),role)
           :place(c,r.set,Math.abs(c.tan)>.02?markBox.cx+c.tan*((markBox.h+s.h)/2+pad+Math.max(gap*.6,gap)):bb.cx,markBox.y1+pad+Math.max(u.pixel?u.unit:gap*.6,gap));
       }else placed=placeMark(c,role,r,b,bb,body);
       if(role==='circ'||role==='breve'){markBox=box(placed);markSet=placed}
@@ -10170,7 +10421,7 @@ function addGlyphs(f,glyphs,encode,assemble){
   for(const t of ['hdmx','LTSH','VDMX','DSIG'])delete tabs[t];
   return assemble(tabs,f.sfnt);
 }
-return{VI,ALL,NAMES,ROLES,slot,plan,preview,previewMore,addGlyphs,detectUnit,has,box,poly,rect};
+return{VI,ALL,NAMES,ROLES,measureD,calibRef,slot,plan,preview,previewMore,addGlyphs,detectUnit,has,box,poly,rect};
 })();
 
 const Kern=(()=>{
@@ -13127,10 +13378,15 @@ function toast(t,err){
   x.onclick=kill;d.onmouseenter=()=>clearTimeout(tm);d.onmouseleave=arm;arm();
 }
 const force=new Set(); // chữ dính dấu cần dựng lại
+let dAuto=true; // D: true = lấy theo chấm chữ i của font, false = người dùng đã kéo thanh trượt
+function syncD(){const r=$('dRange'),v=$('dVal'),row=$('dRow');if(!src||!r)return;
+  row.hidden=!!(unit&&unit.pixel);row.classList.toggle('off',!$('ruleChk').checked);
+  if(dAuto)r.value=Math.max(10,Math.min(250,Math.round((unit&&unit.pixel?Gen.measureD(src,unit):Gen.calibRef(src,unit).auto)/src.upm*1000)));
+  v.textContent=`${r.value}‰ em ≈ ${Math.round(r.value*src.upm/1000)} đv${dAuto?' · tự đo':''}`}
 let found=null,gridSet=null; // found: kết quả tự dò; gridSet: người dùng chỉnh tay
 const setChk=(id,v)=>{$(id).checked=!!v};   // 'vh-sync' tự phát (js/04-sync.js)
 const hornLab=r=>r==='horn'&&!$('hornChk').checked?'Ơ Ư (bật “Vẽ râu cho Ơ Ư” nếu muốn dựng từ bộ dấu)':'dấu '+Gen.NAMES[r].toLowerCase();
-const opts=()=>({unit,gap:+$('gap').value,tone:$('tonePos').value,custom:Studio.dump(),replace:$('replaceChk').checked,horn:$('hornChk').checked,optical:$('opticalChk').checked,force});
+const opts=()=>({unit,gap:+$('gap').value,tone:$('tonePos').value,custom:Studio.dump(),replace:$('replaceChk').checked,horn:$('hornChk').checked,optical:$('opticalChk').checked,rules:$('ruleChk').checked,D:+$('dRange').value,force});
 function useGrid(){
   const g=gridSet||{pixel:found.pixel,unit:found.unit,block:found.block};
   const px=g.pixel,size=px?g.unit:src.upm/100,blk=px&&g.block&&g.block<size*.98?g.block:undefined;
@@ -13150,7 +13406,7 @@ function setGrid(g){ // đổi lưới: quy đổi số liệu chỉnh dấu đ�
   fix(marks);rebuild();Marks.load(marks);Marks.render();stale=true;sync();changed();
 }
 const storeKey=()=>'viethoa:'+src.family+':'+src.ng+':'+fileName;
-const project=()=>({app:'viethoa',version:1,font:src.family,gen:{on:genOn,gap:+$('gap').value,tone:$('tonePos').value,replace:$('replaceChk').checked,horn:$('hornChk').checked,optical:$('opticalChk').checked},force:[...force],meta:Meta.get(),grid:gridSet,custom:Studio.dump(),vec:Studio.dumpVec(),marks:Marks.dump(),kerning:Kern.dump()});
+const project=()=>({app:'viethoa',version:1,font:src.family,gen:{on:genOn,gap:+$('gap').value,tone:$('tonePos').value,replace:$('replaceChk').checked,horn:$('hornChk').checked,optical:$('opticalChk').checked,rules:$('ruleChk').checked,D:+$('dRange').value,dAuto},force:[...force],meta:Meta.get(),grid:gridSet,custom:Studio.dump(),vec:Studio.dumpVec(),marks:Marks.dump(),kerning:Kern.dump()});
 // ---- Tự lưu có báo trạng thái: "Đã lưu 14:32", hoặc cảnh báo đỏ khi trình duyệt không lưu được ----
 let saveFail=false,pend=false;
 function saveMark(t,bad,tip){const e=$('saveState');if(!e)return;e.textContent=t;e.className=bad?'bad':'';e.title=tip||''}
@@ -13219,14 +13475,25 @@ function pathOf({pts,on}){
 }
 /** Dựng lại toàn bộ chuỗi từ font gốc. */
 function rebuild(keepPad){
-  glyphDirty=true;const adj=Marks.dump();
+  syncD();glyphDirty=true;const adj=Marks.dump();
   genBuf=src.buf;gen=Gen.plan(src,opts());
   const use=genOn?gen.glyphs:new Map([...gen.glyphs].filter(([c])=>force.has(c)));
   if(use.size)genBuf=Gen.addGlyphs(src,use,Marks.encodeGlyph,Kern.assemble);
   const cur=Kern.readInfo(genBuf);
   scan=Marks.open(genBuf,cur,unit);Marks.load(adj);Marks.render();stale=true;
   const missing=Gen.ALL.filter(c=>!Gen.has(src,c)),left=Gen.ALL.filter(c=>!Gen.has(cur,c)),added=genOn?gen.glyphs.size:0;
-  $('coverage').innerHTML=Gen.ALL.map(c=>tile(cur,c,genOn&&gen.glyphs.has(c)?'new':'')).join('');
+  // báo cáo từng chữ: font giữ nguyên · trang dựng · dựng lại thay chữ của font · chưa dựng được
+  const fmtC=a=>{const u=[...new Set(a)];return u.slice(0,10).join(' ')+(u.length>10?` …+${u.length-10}`:'')};
+  const built=c=>gen.glyphs.has(c)&&(genOn||force.has(c)),why={};
+  for(const [r,l] of Object.entries(gen.nomark||{}))l.forEach(c=>{(why[c]=why[c]||[]).push(Gen.NAMES[r].toLowerCase())});
+  const st={own:[],new:[],redo:[],miss:[]},kind=c=>!Gen.has(cur,c)?'miss':built(c)?(Gen.has(src,c)?'redo':'new'):'own';
+  const TXT={own:'font có sẵn, giữ nguyên vị trí dấu của font',new:'trang dựng mới',redo:'trang dựng lại, thay chữ của font',miss:'chưa có'};
+  $('coverage').innerHTML=Gen.ALL.map(c=>{const k=kind(c);st[k].push(c);
+    const tip=k==='miss'&&why[c]?`chưa dựng được: font không có dấu ${why[c].join(', ')}`:TXT[k];
+    return tile(cur,c,k==='new'||k==='redo'?k:'').replace('<div class="tile','<div title="'+c+' · '+tip+'" class="tile')}).join('');
+  $('covLegend').innerHTML=`Giữ của font: <b>${st.own.length}</b> · trang dựng mới: <b>${st.new.length}</b> · dựng lại thay chữ font: <b>${st.redo.length}</b> · chưa có: <b>${st.miss.length}</b>`
+    +(st.own.length&&st.new.length?'<br>Chữ của font luôn giữ nguyên vị trí dấu gốc. Chữ trang dựng căn theo mũ/trăng như đã chọn ở Bộ dấu.':'')
+    +(st.redo.length?`<br>Dựng lại: ${esc(fmtC(st.redo))}`:'');
   const noBase=[...'AEIOUYDaeiouyd'].filter(c=>!Gen.has(src,c));
   const rows=[
     `<b>${src.family.replace(/[<>&]/g,'')}</b> · ${src.ng} glyph · ${unit.pixel?'font điểm ảnh':'font nét thường'} · UPM ${src.upm}`,
@@ -13404,7 +13671,7 @@ function apply(p){
   if(p.meta)Meta.set(p.meta);
   if('grid' in p){gridSet=p.grid;useGrid()}
   if(p.custom)Studio.load(p.custom,p.vec);
-  if(p.gen){setChk('replaceChk',p.gen.replace);setChk('hornChk',p.gen.horn);setChk('opticalChk',p.gen.optical!==false);genOn=!!p.gen.on;$('gap').value=p.gen.gap||1;$('tonePos').value=p.gen.tone||'stack'}
+  if(p.gen){setChk('replaceChk',p.gen.replace);setChk('hornChk',p.gen.horn);setChk('opticalChk',p.gen.optical!==false);setChk('ruleChk',p.gen.rules!==false);if(p.gen.D&&p.gen.dAuto===false){dAuto=false;$('dRange').value=p.gen.D}else dAuto=true;genOn=!!p.gen.on;$('gap').value=p.gen.gap||1;$('tonePos').value=p.gen.tone||'stack'}
   rebuild();
   if(p.marks){Marks.load(p.marks);Marks.render()}
   if(p.kerning)Kern.load(p.kerning);
@@ -13471,7 +13738,7 @@ function openFont(buf,name,remember,fromSfd){
     else if($('outFmt'))$('outFmt').value=typeof fromSfd==='string'?fromSfd:fromSfd?'sfd':(/^(sfd|ufoz)$/.test($('outFmt').value)?'ttf':$('outFmt').value);
     name=name.replace(/\.otf$/i,'.ttf');
     const info=Kern.readInfo(buf);Zoom.setUpm(info.upm);
-    ready=false;src=info;fileName=name;found=Gen.detectUnit(src);gridSet=null;useGrid();genOn=false;setChk('replaceChk',false);setChk('hornChk',false);setChk('opticalChk',true);Studio.load();force.clear();Meta.set({});$('gap').value=1;$('tonePos').value='stack';
+    ready=false;src=info;fileName=name;found=Gen.detectUnit(src);gridSet=null;useGrid();genOn=false;setChk('replaceChk',false);setChk('hornChk',false);setChk('opticalChk',true);setChk('ruleChk',true);dAuto=true;Studio.load();force.clear();Meta.set({});$('gap').value=1;$('tonePos').value='stack';
     Marks.clear();Kern.load([]);Kern.setSource(buf);
     let saved=null;try{saved=JSON.parse(localStorage.getItem(storeKey()))}catch(e){}
     if(saved)apply(saved);else rebuild();
@@ -13525,7 +13792,9 @@ addEventListener('drop',async e=>{
 });
 $('genBtn').addEventListener('click',()=>{try{genOn=true;rebuild();changed();const nm=Object.keys(gen.nomark||{});if(nm.length)status(`Đã dựng ${gen.glyphs.size} chữ. Lỗi: font không có dấu ${nm.map(r=>Gen.NAMES[r].toLowerCase()).join(', ')} nên một số chữ chưa dựng được.`,true);else status(`Đã dựng ${gen.glyphs.size} chữ. Kiểm tra và chỉnh ở mục Chỉnh dấu.`)}catch(e){genOn=false;status('Không tạo được: '+e.message,true)}});
 $('ungenBtn').addEventListener('click',()=>{genOn=false;rebuild();changed()});
-for(const id of ['gap','tonePos','replaceChk','hornChk','opticalChk'])$(id).addEventListener('change',()=>{rebuild();changed()});
+for(const id of ['gap','tonePos','replaceChk','hornChk','opticalChk','ruleChk'])$(id).addEventListener('change',()=>{rebuild();changed()});
+$('dRange').addEventListener('input',()=>{dAuto=false;syncD()});$('dRange').addEventListener('change',()=>{rebuild();changed()});
+$('dAuto').addEventListener('click',()=>{dAuto=true;rebuild();changed()});
 Studio.init({get font(){return src},unit:()=>unit,opts,pathOf,status,changed:()=>{rebuild(true);changed()}});
 $('pixelChk').addEventListener('change',e=>setGrid({pixel:e.target.checked,unit:found.pixel?found.unit:src.upm/20,block:found.block}));
 $('cell').addEventListener('change',e=>{const v=+e.target.value;if(v>=src.upm/200&&v<=src.upm/4)setGrid({pixel:true,unit:v,block:unit.block?unit.block*v/unit.unit:undefined});else $('cell').value=+unit.unit.toFixed(2)});
@@ -13536,7 +13805,7 @@ $('resetAllBtn').addEventListener('click',async()=>{
   if(!await ask('Đưa mọi thứ về như lúc vừa nạp font? Gồm bộ dấu đã vẽ, số liệu chỉnh dấu, kerning, lưới và các tuỳ chọn dựng. Không hoàn tác được (nên bấm “Tải dự án” trước nếu cần giữ lại).','Đặt lại tất cả'))return;
   // Chạy lại đúng các bước khi mở font lần đầu, nhưng bỏ qua phần chỉnh dở đã lưu
   try{
-    ready=false;gridSet=null;useGrid();genOn=false;setChk('replaceChk',false);setChk('hornChk',false);setChk('opticalChk',true);
+    ready=false;gridSet=null;useGrid();genOn=false;setChk('replaceChk',false);setChk('hornChk',false);setChk('opticalChk',true);setChk('ruleChk',true);dAuto=true;
     Studio.load();force.clear();Meta.set({});$('gap').value=1;$('tonePos').value='stack';
     Marks.clear();Kern.load([]);rebuild();
     const n=Kern.importFrom(src.buf);if(n)Kern.render();
@@ -16748,6 +17017,9 @@ mo.observe(w,{attributes:true,attributeFilter:['hidden']});
   #exTop #exBar>.exln.kr{margin-left:auto}   /* Kerning mới/cũ dạt sang lề phải, tách khỏi nhóm tiền tố */
   #exTop #exBar>.exfs,#exTop #exBar>.exln.xr,#exTop #exBar>#names{flex:1 1 100%}
 }
+#dRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#dRow .optl{font-weight:700;min-width:1.2em;text-align:center}
+#dRange{flex:1 1 120px;min-width:90px;max-width:220px}#dVal{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;white-space:nowrap}
+#dRow[hidden]{display:none}#dRow.off{opacity:.5}
 </style>
 </body>
 </html>
