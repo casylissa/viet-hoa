@@ -1810,7 +1810,7 @@ const Source=(()=>{
       <div class="bar">
         <div class="optpair"><div class="optrow"><span class="optl ico" role="img" aria-label="Khoảng cách dấu" title="Khoảng cách dấu"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 6.6 12 3.4l3.4 3.2"/><path d="M12 8.2v6M10.2 10 12 8.2l1.8 1.8M10.2 12.4 12 14.2l1.8-1.8"/><rect x="6" y="16.4" width="12" height="4.6" rx="1.6"/></svg></span><span id="gapSeg" class="chips seg" role="group" aria-label="Khoảng cách dấu"><button type="button" class="chip" data-v="1" aria-pressed="true" title="Dấu sát chữ">Sát</button><button type="button" class="chip" data-v="2" aria-pressed="false" title="Cách 2 đơn vị">2</button><button type="button" class="chip" data-v="3" aria-pressed="false" title="Cách 3 đơn vị">3</button></span><select id="gap" hidden><option value="1">1 (sát)</option><option value="2">2</option><option value="3">3</option></select></div>
         <div class="optrow" id="dRow"><span class="optl" title="D = khoảng cách từ chân dấu sắc (chữ thường) tới đường x-height; mọi khoảng cách dấu tính theo D">D</span><input id="dRange" type="range" min="10" max="250" step="1" value="70" aria-label="D, khoảng cách dấu sắc tới x-height (phần nghìn em)"><output id="dVal" for="dRange"></output><button id="dAuto" type="button" class="ib" title="Đo lại D từ các chữ có dấu sẵn của font" aria-label="Tự đo D">Tự đo</button></div>
-        <div class="optrow"><span class="optl ico" role="img" aria-label="Dấu thanh trên mũ/trăng" title="Dấu thanh trên mũ/trăng"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.6 3.8 10.4 8"/><path d="M6.8 14 10 10.8l3.2 3.2"/><path d="M14.6 8h5M17.6 5.6 20 8l-2.4 2.4"/><path d="M5.5 20h8.5"/></svg></span><span id="toneSeg" class="chips seg" role="group" aria-label="Dấu thanh trên mũ/trăng"><button type="button" class="chip" data-v="stack" aria-pressed="true" title="Dấu thanh chồng lên trên mũ/trăng">Chồng lên</button><button type="button" class="chip" data-v="side" aria-pressed="false" title="Dấu thanh lệch sang phải mũ/trăng">Lệch phải</button></span><select id="tonePos" hidden><option value="stack">chồng lên trên</option><option value="side">lệch sang phải</option></select></div></div>
+        <div class="optrow"><span class="optl ico" role="img" aria-label="Dấu thanh trên mũ/trăng" title="Dấu thanh trên mũ/trăng"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11.6 3.8 10.4 8"/><path d="M6.8 14 10 10.8l3.2 3.2"/><path d="M14.6 8h5M17.6 5.6 20 8l-2.4 2.4"/><path d="M5.5 20h8.5"/></svg></span><span id="toneSeg" class="chips seg" role="group" aria-label="Dấu thanh trên mũ/trăng"><button type="button" class="chip" data-v="stack" aria-pressed="false" title="Dấu thanh chồng lên trên mũ/trăng">Chồng lên</button><button type="button" class="chip" data-v="side" aria-pressed="true" title="Dấu thanh lệch sang phải mũ/trăng">Lệch phải</button></span><select id="tonePos" hidden><option value="side">lệch sang phải</option><option value="stack">chồng lên trên</option></select></div></div>
       </div>
       <div class="bar"><button id="genBtn" type="button" class="fill">Dựng nhanh</button><button id="ungenBtn" type="button" style="margin-left:auto">Bỏ chữ đã dựng</button><span id="buildNote" class="note"></span></div>
     </div>
@@ -10274,6 +10274,10 @@ function previewMore(f,opt,role,upper,set){
   return out;
 }
 const extraOf=(f,ch,under)=>{const keys=new Set(under.map(key));return contours(f,ch).filter(c=>!keys.has(key(c)))};
+// phần dấu của chữ có dấu sẵn trong font (so khớp với chữ gốc đúng dáng của nó); null nếu không tách được (dấu dính liền thân chữ)
+function nativeMark(f,sibCh,b,m){const under=baseOf(f,b,m),ex=extraOf(f,sibCh,under);
+  if(!ex.length||contours(f,sibCh).length!==under.length+ex.length)return null;
+  const eb=box(ex),ub=box(under);return eb.h<ub.h*.8?ex:null}
 const touches=(a,b)=>{const v=new Set(a.flatMap(c=>c.pts.map(p=>p.join())));return b.some(c=>c.pts.some(p=>v.has(p.join())))};
 /** Chữ kép (Ề…): nếu font đã có Ê thì giữ nguyên Ê, đặt dấu thanh theo chữ anh em cùng họ (Ế, Ể…). */
 function fromSibling(f,c,ch,toneRole){
@@ -10336,15 +10340,13 @@ function plan(f,opt){
         for(const role of tones){
           const mc=Object.keys(MARK).find(k=>MARK[k]===role),sibCh=(b+mc).normalize('NFC');
           let placed=null;
-          // ưu tiên đúng vị trí dấu trên Ò Ù… có sẵn trong font (nếu tách được)
-          if(has(f,sibCh)&&sibCh!==ch){
-            const under=contours(f,b),ex=extraOf(f,sibCh,under);
-            if(ex.length&&contours(f,sibCh).length===under.length+ex.length)placed=ex;
-          }
+          // ơ ư: dấu thanh/nặng lấy ĐÚNG vị trí trên o u cùng họ (so khớp glyph o/u rồi chép dấu, không dựng lại, không lăn lại).
+          // Có Ò Ù… sẵn trong font (và không "Thay hết") thì chép dấu của chính chữ đó; không thì đặt như trên o u (cùng hàm, cùng chữ gốc).
+          if(!opt.replace&&has(f,sibCh)&&sibCh!==ch)placed=nativeMark(f,sibCh,b,m);
           if(!placed){
             const r=c.mark(role,upper);if(!r){(nomark[role]=nomark[role]||[]).push(ch);continue chars}
             sources[role]=sources[role]||r.src;
-            placed=placeMark(c,role,r,b,bbU,hb);
+            placed=placeMark(c,role,r,b,bbU,base);
           }else sources[role]=sources[role]||'dấu của '+sibCh;
           outH.push(...placed);
         }
@@ -10380,7 +10382,7 @@ function plan(f,opt){
       if(tone&&markBox){
         placed=cb?fromCombo(cb,markBox):opt.tone==='side'&&c.rules&&r.kind!=='own'?(rulePlaced(c,role,roles.includes('breve')?'breve':'circ',upper,markSet)||ruleDouble(c,role,r.set,markSet,out,upper,roles.includes('breve'))):opt.tone==='side'&&roles.includes('breve')?inHollow(c,r.set,markSet,markBox,u.pixel?u.unit:Math.max(gap*(role==='grave'?1.2:.8),1),role):opt.tone==='side'?onCirc(c,r.set,out,markBox,circClear(u,gap,role),role)
           :place(c,r.set,Math.abs(c.tan)>.02?markBox.cx+c.tan*((markBox.h+s.h)/2+pad+Math.max(gap*.6,gap)):bb.cx,markBox.y1+pad+Math.max(u.pixel?u.unit:gap*.6,gap));
-      }else placed=placeMark(c,role,r,b,bb,body);
+      }else placed=(tone||role==='dot')&&roles.includes('horn')&&!opt.replace&&has(f,(b+Object.keys(MARK).find(k=>MARK[k]===role)).normalize('NFC'))&&nativeMark(f,(b+Object.keys(MARK).find(k=>MARK[k]===role)).normalize('NFC'),b,m)||placeMark(c,role,r,b,bb,body);
       if(role==='circ'||role==='breve'){markBox=box(placed);markSet=placed}
       out.push(...placed);
     }
@@ -13494,7 +13496,7 @@ function exportCheck(){
   const own=Gen.ALL.filter(c=>Gen.has(src,c)),made=Gen.ALL.filter(c=>!Gen.has(src,c)&&!missing.includes(c));
   const n=Kern.count(),issues=(missing.length?1:0)+(off.length?1:0);
   const fmt=a=>{const u=[...new Set(a)];return u.slice(0,12).join(' ')+(u.length>12?` …+${u.length-12}`:'')};
-  const row=(cls,icon,label,val,go,a)=>`<div class="exrow ${cls}"><span class="exi">${icon}</span><span class="exl">${label}</span><span class="exv">${val}</span>${go?`<button type="button" data-go="${go}">${a} ${IC.arrow}</button>`:''}</div>`;
+  const row=(cls,icon,label,val,go,a)=>`<div class="exrow ${cls}"><span class="exi">${icon}</span><span class="exl">${label}</span><span class="exv" title="${String(val).replace(/<[^>]*>/g,'').replace(/"/g,'&quot;')}">${val}</span>${go?`<button type="button" data-go="${go}">${a} ${IC.arrow}</button>`:''}</div>`;
   if(box)box.innerHTML=`<div class="exverdict ${issues?'bad':'ok'}">${issues?`${IC.warn} Còn ${issues} mục cần xem`:`${IC.ok} Sẵn sàng xuất`}</div>`
     +(missing.length?row('bad',IC.warn,'Chữ Việt',`thiếu ${missing.length}: ${esc(fmt(missing))}`,'check','Xem'):row('ok',IC.ok,'Chữ Việt',`${Gen.ALL.length}/${Gen.ALL.length}`))
     +row('neu','–','Nguồn chữ',`font có sẵn ${own.length} · trang dựng ${made.length}`+(made.length?`: ${esc(fmt(made))}`:''))
@@ -13786,7 +13788,7 @@ function openFont(buf,name,remember,fromSfd){
     else if($('outFmt'))$('outFmt').value=typeof fromSfd==='string'?fromSfd:fromSfd?'sfd':(/^(sfd|ufoz)$/.test($('outFmt').value)?'ttf':$('outFmt').value);
     name=name.replace(/\.otf$/i,'.ttf');
     const info=Kern.readInfo(buf);Zoom.setUpm(info.upm);
-    ready=false;src=info;fileName=name;found=Gen.detectUnit(src);gridSet=null;useGrid();genOn=false;setChk('replaceChk',false);setChk('hornChk',false);setChk('opticalChk',true);setChk('ruleChk',true);dAuto=true;Studio.load();force.clear();Meta.set({});$('gap').value=1;$('tonePos').value='stack';
+    ready=false;src=info;fileName=name;found=Gen.detectUnit(src);gridSet=null;useGrid();genOn=false;setChk('replaceChk',false);setChk('hornChk',false);setChk('opticalChk',true);setChk('ruleChk',true);dAuto=true;Studio.load();force.clear();Meta.set({});$('gap').value=1;$('tonePos').value='side';
     Marks.clear();Kern.load([]);Kern.setSource(buf);
     let saved=null;try{saved=JSON.parse(localStorage.getItem(storeKey()))}catch(e){}
     if(saved)apply(saved);else rebuild();
@@ -13802,7 +13804,7 @@ function openFont(buf,name,remember,fromSfd){
 // ---- JSON riêng từng bước (kerning.json, chinh_dau.json giữ đúng định dạng của hai trang cũ) ----
 const PARTS={
   draw:{file:'ve_dau.json',ok:j=>j.app==='viethoa-vedau',make:()=>({app:'viethoa-vedau',gap:+$('gap').value,tone:$('tonePos').value,custom:Studio.dump(),vec:Studio.dumpVec()}),
-    use(j){Studio.load(j.custom,j.vec);$('gap').value=j.gap||1;$('tonePos').value=j.tone||'stack';rebuild()}},
+    use(j){Studio.load(j.custom,j.vec);$('gap').value=j.gap||1;$('tonePos').value=j.tone||'side';rebuild()}},
   mark:{file:'chinh_dau.json',ok:j=>!!j.families,make:()=>({...Marks.dump(),cell:unit.unit}),
     use(j){const r=j.cell?j.cell/unit.unit:1,fix=o=>{if(o&&typeof o==='object')for(const k in o){if((k==='x'||k==='y')&&typeof o[k]==='number')o[k]=Math.round(o[k]*r);else fix(o[k])}};
       if(r!==1)fix(j);Marks.load(j);Marks.render()}},
@@ -13854,7 +13856,7 @@ $('resetAllBtn').addEventListener('click',async()=>{
   // Chạy lại đúng các bước khi mở font lần đầu, nhưng bỏ qua phần chỉnh dở đã lưu
   try{
     ready=false;gridSet=null;useGrid();genOn=false;setChk('replaceChk',false);setChk('hornChk',false);setChk('opticalChk',true);setChk('ruleChk',true);dAuto=true;
-    Studio.load();force.clear();Meta.set({});$('gap').value=1;$('tonePos').value='stack';
+    Studio.load();force.clear();Meta.set({});$('gap').value=1;$('tonePos').value='side';
     Marks.clear();Kern.load([]);rebuild();
     const n=Kern.importFrom(src.buf);if(n)Kern.render();
     Marks.resetAll();ready=true;stale=true;glyphDirty=true;sync();changed();show(step);
@@ -17064,10 +17066,27 @@ mo.observe(w,{attributes:true,attributeFilter:['hidden']});
   #exTop #exBar>.exln.pfxr,#exTop #exBar>.exln.kr{flex:0 0 auto}
   #exTop #exBar>.exln.kr{margin-left:auto}   /* Kerning mới/cũ dạt sang lề phải, tách khỏi nhóm tiền tố */
   #exTop #exBar>.exfs,#exTop #exBar>.exln.xr,#exTop #exBar>#names{flex:1 1 100%}
+
+  /* --- Tab Xuất: cột "Soát lỗi" DỒN các mục lại: mỗi mục một dòng, xếp 2 mục trên một hàng (lưới 4 phần, mỗi mục chiếm 2),
+         nên 4 mục chỉ còn 2 hàng; khoảng đệm và cỡ chữ giữ nguyên, chỉ chữ giải thích quá dài mới bị cắt (rê chuột xem đủ) --- */
+  #exTop #exCheck{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:8px;row-gap:8px}
+  #exTop #exCheck>.exhd{grid-column:1/3}
+  #exTop #exCheckBody>.exverdict{grid-column:3/-1}
+  #exTop #exCheckBody>.exrow{grid-column:span 2;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:none}
+  #exTop #exCheck .exrow>.exv{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  /* mọi ô cùng một chiều cao, có nút hay không */
+  #exTop #exCheckBody>.exrow{height:40px;min-height:40px;box-sizing:border-box;padding-top:0;padding-bottom:0;align-items:center}
+  #exTop #exCheck .exrow button{height:28px;min-height:28px;padding:0 12px}
+  /* cột công cụ bên phải: mọi nút, chip, ô nhập cùng cao 34px */
+  #exTop #exBar .exln>.check.tg,#exTop #exBar .exln #pfx,#exTop #exBar .exln .chip,#exTop #exBar .exln #outFmt,#exTop #exBar .exln #exp2,#exTop #exBar .exln #expAll{height:34px;min-height:34px;box-sizing:border-box;display:inline-flex;align-items:center}
+  #exTop #exBar .exln #outFmt{display:inline-block}
+  #exTop #exBar .exfs input[type=text]{height:34px;min-height:34px;box-sizing:border-box}
 }
 #dRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#dRow .optl{font-weight:700;min-width:1.2em;text-align:center}
 #dRange{flex:1 1 120px;min-width:90px;max-width:220px}#dVal{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12px;white-space:nowrap}
 #dRow[hidden]{display:none}#dRow.off{opacity:.5}
+/* nút "Tự đo" là chữ, không phải icon tròn: dạng viên thuốc, vừa chữ, không tràn */
+#dRow #dAuto{width:auto;min-width:0;height:28px;padding:0 12px;border-radius:var(--r-pill,999px);flex:0 0 auto;white-space:nowrap;font-size:12px;line-height:1}
 </style>
 </body>
 </html>
