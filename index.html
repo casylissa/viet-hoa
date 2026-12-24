@@ -10033,6 +10033,14 @@ function roll(M,anchor,Q,n,obst,g,tmax,step){
   return best}
 // đổi kết quả từ không gian đã bẻ thẳng về toạ độ thật: (dx', dy') -> (dx' + s*dy', dy')
 const unshear=(shape,s,M0,M1)=>{const dx=M1[0][0][0]-M0[0][0][0],dy=M1[0][0][1]-M0[0][0][1];return shift(shape,dx+s*dy,dy)};
+// trục giữa của u y U Y: trung điểm hai đỉnh CẠNH TRONG của hai nét (không tính bề ngang cả chữ, nét râu hay chân vươn ra)
+function bowlAxis(Ps,bb,fallback){const H=bb.y1;
+  for(const[lo,hi]of[[.72,.92],[.45,.72]]){const o=[];
+    for(let i=0;i<=20;i++){const sp=spans(Ps,H*(lo+(hi-lo)*i/20)+.37);if(sp.length<2)continue;
+      let j=1;for(let k=2;k<sp.length;k++)if(sp[k][0]-sp[k-1][1]>sp[j][0]-sp[j-1][1])j=k; // khe rộng nhất = lòng chữ
+      o.push((sp[j-1][1]+sp[j][0])/2)}
+    if(o.length>=5){o.sort((p,q)=>p-q);const n=o.length;return(o[(n-1)>>1]+o[n>>1])/2}}
+  return fallback}
 // hình học chữ gốc (đã bẻ thẳng), nhớ theo chữ
 function letterGeo(c,b){
   if(c.lg[b])return c.lg[b];
@@ -10047,7 +10055,7 @@ function letterGeo(c,b){
   if('uyUY'.includes(b)){ // đường gióng vô hình: nối tâm hai đầu chữ, coi như nắp đậy lòng chữ
     const side=a=>{const q=pts.filter(a),yt=Math.max(...q.map(p=>p[1])),t=q.filter(p=>p[1]>=yt-tol);return[meanOf(t,0),yt]};
     const L=side(p=>p[0]<bb.cx),R=side(p=>p[0]>=bb.cx);
-    g.line=[L,R];g.lineMid=(L[0]+R[0])/2;g.obst=[...Ps,[L,R,[R[0],R[1]-1],[L[0],L[1]-1]]]}
+    g.line=[L,R];g.lineMid=Math.abs(s)>.08?bowlAxis(Ps,bb,(L[0]+R[0])/2):(L[0]+R[0])/2/* chỉ font nghiêng */;g.obst=[...Ps,[L,R,[R[0],R[1]-1],[L[0],L[1]-1]]]}
   return c.lg[b]=g}
 const TONE_G={acute:1,grave:1,hook:.9,tilde:1};
 // Phân tích 7 font thật (Lora, Liberation, DejaVu, Roboto, Open Sans...): người thiết kế đặt dấu ở một độ cao KHÔNG ĐỔI so với đường chuẩn
@@ -10103,6 +10111,16 @@ function ruleSingle0(c,role,shape,b,upper){
   if(role==='dot'){ // chấm nặng: đỉnh chấm cách đường chân chữ một đoạn không đổi
     anchor=[A.b.cx,A.b.y1];ty=-R.dot*k;
     tx='oOe'.includes(b)||L.alpha?L.botX:'iI'.includes(b)?L.stemX:fam?L.lineMid:L.bb.cx;
+    // Ỵ: kẻ đường giữa của hai nhánh chữ V, chỗ hai đường giao nhau là gốc trục; trục đi xuống theo độ nghiêng font (hình đã bẻ thẳng nên là đường đứng)
+    if(b==='Y'){const Ps=polysOf(baseOf(c.f,b,c.m),s),H=bbP(Ps).y1,gapAt=y=>{const sp=spans(Ps,y+.37);if(sp.length<2)return null;
+        let j=1;for(let i=2;i<sp.length;i++)if(sp[i][0]-sp[i-1][1]>sp[j][0]-sp[j-1][1])j=i;return[sp[j-1],sp[j]]};
+      let h=H*.2;while(h<H*.9&&!(gapAt(h)&&gapAt(h+H*.06)))h+=H/200; // h = đáy khe chữ V
+      const Lp=[],Rp=[];for(let i=0;i<=16;i++){const y=h+(H-h)*(.12+.56*i/16),g=gapAt(y);if(g){Lp.push([y,(g[0][0]+g[0][1])/2]);Rp.push([y,(g[1][0]+g[1][1])/2])}}
+      const fit=q=>{const my=meanOf(q,0),mx=meanOf(q,1),k=q.reduce((t,p)=>t+(p[0]-my)*(p[1]-mx),0)/q.reduce((t,p)=>t+(p[0]-my)**2,0);return[mx-k*my,k]};
+      if(Lp.length>=6){const[al,kl]=fit(Lp),[ar,kr]=fit(Rp);if(Math.abs(kr-kl)>.1){const y=(al-ar)/(kr-kl);if(y>0&&y<H*.9)tx=al+kl*y}}
+      // có chân chữ (hướng gần với độ nghiêng font): trục đi theo đúng hướng chân, chân nghiêng hơn font thì trục nghiêng theo
+      const leg=[];for(let i=0;i<=20;i++){const y=H*.14+(Math.min(h*.92,H*.4)-H*.14)*i/20,sp=spans(Ps,y+.37);if(sp.length===1)leg.push([y,(sp[0][0]+sp[0][1])/2])}
+      if(leg.length>=8){const[a0,k0]=fit(leg);if(Math.abs(k0)<.18)tx=a0+k0*(ty-A.b.h/2)}}
     let M1=mvP(M,tx-anchor[0],ty-anchor[1]);
     if(b==='y'&&L.bb.y0<-R.dot){ // ỵ: cùng độ sâu với ạ, đặt sang phải đuôi y (cách đuôi .75 độ sâu)
       const tmax=L.bb.w+A.b.w+L.bb.h,step=Math.max(R.dot*.05,2);
@@ -10110,7 +10128,9 @@ function ruleSingle0(c,role,shape,b,upper){
     return unshear(shape,s,M,M1)}
   if(role==='circ'||role==='breve'){tx=L.topCx;anchor=[A.b.cx,A.b.y0]}
   else{anchor=role==='acute'?A.foot:[A.b.cx,A.b.y0];
-    tx=role!=='acute'?L.topCx:'oO'.includes(b)?L.apexX:'iI'.includes(b)?L.stemX:fam?L.lineMid:b==='A'&&L.pointed?L.apexX:L.topCx-.10*L.oW}
+    tx=role!=='acute'?L.topCx:'oO'.includes(b)?L.apexX:'iI'.includes(b)?L.stemX:fam?L.lineMid:b==='A'&&L.pointed?L.apexX:L.topCx-.10*L.oW;
+    // u y U Y của font nghiêng: cả bốn dấu thanh đặt GIỮA thân dấu lên trục chữ (kể cả huyền, hỏi, ngã, sắc)
+    if(fam&&Math.abs(s)>.08){anchor=[A.b.cx,A.b.y0];tx=L.lineMid}}
   const ref=upper?c.m.cap:c.m.xh;
   // lăn thẳng đứng từ trên xuống tới khi khoảng cách gần nhất tới chữ (kể cả đường gióng) còn đúng n
   const cs=upper?'upper':'lower',n=(fam&&role!=='circ'&&role!=='breve'?R.n[cs].acute*(role==='tilde'?.8:.6):R.n[cs][role]*(b==='a'&&!L.alpha&&role!=='circ'&&role!=='breve'?.8:1))*k*(upper&&Math.abs(s)>.08&&(role==='circ'||role==='breve')?.5:1),tmax=A.b.h+4*n+c.f.upm*.05; // font nghiêng: mũ, trăng chữ hoa sát thân chữ hơn
@@ -10165,6 +10185,9 @@ function ruleDouble(c,role,shape,mk,body,upper,breve){
   // trên mũ: khoảng hở đặt ĐÚNG mức, đang xa hơn thì kéo lại gần
   if(!breve)for(let i=0;i<200;i++){const M2=mvP(M1,-guardN[0]*2,-guardN[1]*2),g=faceGap(M2,mkP,D);
     if(g.mean<CIRC_GAP*D||g.min<.25*D||distP(M2,bodyP)<.3*D)break;M1=M2}
+  // font nghiêng: hỏi trên mũ trượt lên trái dọc cạnh mũ (giữ nguyên khoảng hở)
+  if(!breve&&role==='hook'&&Math.abs(s)>.08){const q=mkP.flat(),top=meanOf(q.filter(p=>p[1]>=mb.y1-mb.h*.04),0),dx=top-mb.x1,dy=mb.h/2,L=Math.hypot(dx,dy)||1;
+    M1=mvP(M1,dx/L*.5*D,dy/L*.5*D)}
   // hai dấu trên một chữ luôn cách nhau tối thiểu .3D
   for(let i=0;i<300&&distP(M1,bodyP)<.3*D;i++)M1=mvP(M1,guardN[0]*2,guardN[1]*2);
   const out=unshear(shape,s,M,M1);
@@ -11505,8 +11528,33 @@ function analyse(ch) {
     else if (kind === 'dot' && !res.dot) res.dot = set;
     else res.unknown.push(set);
   }
+  if (res.unknown.length) inferRoles(ch, res);
   core.cache.set(ch, res);
   return res;
+}
+
+/** Font nét cong hay vẽ dấu trên ề ể ế… khác hình dấu đơn: khi hình không khớp thì suy loại dấu từ chính ký tự.
+    Chỉ gán khi số cụm lạ đúng bằng số dấu còn thiếu và từng cụm nằm đúng chỗ (tránh nhận nhầm nét của chữ gốc). */
+function inferRoles(ch, res) {
+  const MARK_OF = { '\u0302': 'circ', '\u0306': 'breve', '\u031B': 'horn', '\u0300': 'grave', '\u0309': 'hook', '\u0303': 'tilde', '\u0301': 'acute', '\u0323': 'dot' };
+  const nfd = [...ch.normalize('NFD')], base = nfd.shift();
+  if (gidOf(base) === undefined) return;
+  const have = new Set(res.sets.map(s => s.role));
+  const need = nfd.map(m => MARK_OF[m]).filter(r => r && !have.has(r));
+  if (need.length !== res.unknown.length) return;
+  const boxOf = cs => { const q = cs.flatMap(c => c.pts), x = q.map(p => p[0]), y = q.map(p => p[1]); return { x0: Math.min(...x), x1: Math.max(...x), y0: Math.min(...y), y1: Math.max(...y) }; };
+  const bb = boxOf(glyphOf(base).contours), mid = s => { const b = boxOf(s.pieces); return { x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 }; };
+  const fits = (s, r) => { const c = mid(s); return r === 'dot' ? c.y < bb.y0 : r === 'horn' ? c.x > (bb.x0 + bb.x1) / 2 && c.y > (bb.y0 + bb.y1) / 2 : c.y > bb.y1; };
+  // nặng và râu nhận theo vị trí; còn lại: dấu nằm thấp là mũ/trăng, cao là dấu thanh
+  const order = r => r === 'dot' ? 0 : r === 'horn' ? 1 : ROLES[r].kind === 'mark' ? 2 : 3;
+  const left = res.unknown.slice().sort((p, q) => mid(p).y - mid(q).y), picked = [];
+  for (const r of need.slice().sort((p, q) => order(p) - order(q))) {
+    const i = left.findIndex(s => fits(s, r));
+    if (i < 0) return;
+    picked.push([left.splice(i, 1)[0], r]);
+  }
+  for (const [set, r] of picked) { set.role = r; const kind = ROLES[r].kind; res[kind === 'mark' ? 'mark' : kind === 'tone' ? 'tone' : 'dot'] = set; }
+  res.unknown = [];
 }
 
 /** Dời cả bộ mảnh đi (dx, dy) ô; mọi mảnh dùng chung một phép làm tròn nên vẫn dính nhau. */
