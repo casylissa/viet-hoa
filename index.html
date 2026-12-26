@@ -1642,6 +1642,10 @@ html body :is(button.fill,.btn.fill,button.fix,#fixAll):active:not(:disabled){ba
 #stackPanel .stkref select{flex:1 1 auto;min-width:0;max-width:none}
 #stackPanel #stkScanBtn{flex:none}
 }
+/* icon búa luôn nằm giữa nút tròn, không phụ thuộc kiểu bố cục của nút */
+html body #s-mark #cards .card button.fix.ib{position:relative}
+html body #s-mark #cards .card button.fix.ib>svg.icon{position:absolute;inset:0;margin:auto!important}
+.pvbar input.pvn{width:4em;height:30px;padding:0 2px;text-align:center;font:600 13px/1 inherit;font-family:inherit;color:var(--ink);background:none;border:1px solid var(--line);border-radius:8px}
 </style>
 </head>
 <body>
@@ -10390,6 +10394,64 @@ function plan(f,opt){
   }
   return{glyphs,skipped,sources,nomark};
 }
+
+// ---- Soát liên kết dấu: chữ con (ế ề ể ễ ệ, á à ả ã ạ, ớ ờ…) phải chứa 100% hình chữ cha (ê, e, ơ…), chỉ khác phần dấu thêm ----
+const TONES=new Set(['acute','grave','hook','tilde','dot']),INNER=new Set(['circ','breve','horn']);
+function linkParent(ch){
+  const d=ch.normalize('NFD'),b=d[0],ms=[...d.slice(1)].map(x=>MARK[x]);
+  if(!ms.length||'iIđĐ'.includes(b)||ms.some(x=>!x))return null;
+  const inner=ms.find(x=>INNER.has(x)),innerCh=inner?Object.keys(MARK).find(k=>MARK[k]===inner):null;
+  if(ms.length>=2&&innerCh)return{parent:(b+innerCh).normalize('NFC'),top:true};
+  return{parent:b,top:false};
+}
+const sameShape=(a,b)=>a.pts.length===b.pts.length&&a.on.every((v,i)=>v===b.on[i]);
+const constDelta=(a,b)=>{const dx=b.pts[0][0]-a.pts[0][0],dy=b.pts[0][1]-a.pts[0][1];
+  return a.pts.every((p,i)=>b.pts[i][0]-p[0]===dx&&b.pts[i][1]-p[1]===dy)?[dx,dy]:null};
+// ghép từng nét của chữ cha vào chữ con; trả về cặp (nét cha, nét con, độ lệch) hoặc lý do không ghép được
+function linkMatch(P,C){
+  const used=new Set(),pairs=[];
+  for(const p of P){
+    let hit=-1,dl=null;
+    for(let i=0;i<C.length&&hit<0;i++){if(used.has(i)||!sameShape(p,C[i]))continue;const d=constDelta(p,C[i]);if(d){hit=i;dl=d}}
+    if(hit>=0){used.add(hit);pairs.push({p,i:hit,d:dl,shape:false});continue}
+    // cùng chỗ nhưng khác hình: lấy nét con gần nhất, cỡ tương đương
+    const pb=box([p]);let best=-1,bs=1e9;
+    for(let i=0;i<C.length;i++){if(used.has(i))continue;const cb=box([C[i]]);
+      const ar=(cb.w*cb.h)/Math.max(1,pb.w*pb.h),ds=Math.hypot(cb.cx-pb.cx,(cb.y0+cb.y1)/2-(pb.y0+pb.y1)/2);
+      if(ar>=.45&&ar<=2.2&&ds<=pb.w+pb.h&&ds<bs){bs=ds;best=i}}
+    if(best<0)return{merged:true};
+    used.add(best);const cb=box([C[best]]);pairs.push({p,i:best,d:[Math.round(cb.cx-pb.cx),Math.round((cb.y0+cb.y1)/2-(pb.y0+pb.y1)/2)],ty:Math.round(pb.y1-cb.y1),shape:true})}
+  return{pairs,used};
+}
+function linkCheck(f){
+  const off=[],skip=[];
+  for(const ch of ALL){
+    const lp=linkParent(ch);if(!lp||!has(f,ch)||!has(f,lp.parent))continue;
+    const P=contours(f,lp.parent),C=contours(f,ch),m=linkMatch(P,C);
+    if(m.merged){if(C.length<P.length)skip.push(ch);else off.push({ch,parent:lp.parent,why:'khác hình',sh:true,d:[0,0]});continue}
+    const bad=m.pairs.filter(x=>x.shape||x.d[0]||x.d[1]);
+    if(bad.length){const sh=bad.some(x=>x.shape);
+      const mx=Math.max(...bad.map(x=>Math.abs(x.d[0])+Math.abs(x.d[1])));
+      off.push({ch,parent:lp.parent,why:sh?'khác hình':'lệch '+bad[0].d.join(',')+(mx>8?' ‱':''),sh,d:bad[0].d})}
+  }
+  return{off,skip};
+}
+// dựng lại chữ con: chép nguyên hình chữ cha + phần dấu của chữ con, dời theo độ lệch để dấu vẫn đúng chỗ so với mũ/thân
+function linkFix(f,only){
+  const out=new Map(),want=only?new Set(only):null;
+  for(const ch of ALL){
+    if(want&&!want.has(ch))continue;
+    const lp=linkParent(ch);if(!lp||!has(f,ch)||!has(f,lp.parent))continue;
+    const P=contours(f,lp.parent),C=contours(f,ch),m=linkMatch(P,C);
+    if(m.merged||!m.pairs.some(x=>x.shape||x.d[0]||x.d[1]))continue;
+    const ref=m.pairs.reduce((a,x)=>{const bb=box([x.p]),ba=box([a.p]);return(lp.top?bb.y1>ba.y1:bb.w*bb.h>ba.w*ba.h)?x:a},m.pairs[0]);
+    const ty=lp.top&&ref.shape?ref.ty:-ref.d[1], // mũ đổi cỡ: dấu thanh giữ nguyên khe tới ĐỈNH mũ
+      extras=C.filter((_,i)=>!m.used.has(i)).map(c=>({pts:c.pts.map(p=>[p[0]-ref.d[0],p[1]+ty]),on:c.on.slice()}));
+    const own=P.map(c=>({pts:c.pts.map(p=>p.slice()),on:c.on.slice()}));
+    out.set(ch,{contours:[...own,...extras],adv:f.adv(f.cmap.get(ch.codePointAt(0)))});
+  }
+  return out;
+}
 function finish(f,b,cs,u){
   // giữ nguyên độ rộng của chữ gốc (kể cả ơ ư có râu) để cả họ chữ dùng chung kerning
   const g=f.cmap.get(b.codePointAt(0)),adv=f.adv(g);
@@ -10446,7 +10508,7 @@ function addGlyphs(f,glyphs,encode,assemble){
   for(const t of ['hdmx','LTSH','VDMX','DSIG'])delete tabs[t];
   return assemble(tabs,f.sfnt);
 }
-return{VI,ALL,NAMES,ROLES,measureD,calibRef,slot,plan,preview,previewMore,addGlyphs,detectUnit,has,box,poly,rect};
+return{cmapTable,VI,ALL,NAMES,ROLES,linkCheck,linkFix,measureD,calibRef,slot,plan,preview,previewMore,addGlyphs,detectUnit,has,box,poly,rect};
 })();
 
 const Kern=(()=>{
@@ -13037,6 +13099,50 @@ return{apply,show,get,set};
 })();
 
 // ===================== Điều phối: gốc → thêm chữ → chỉnh dấu → kerning → xuất =====================
+/* Font phụ: mọi glyph có mã riêng (U+100000 + số glyph) để chèn được cả glyph chưa gán Unicode vào textbox */
+const VHAlt=(()=>{
+const FAM='VHGlyphs',BASE=0x100000;let map=new Map(),rev=new Map(),face=null,seq=0;
+function gsub(f){
+  const out=new Map();if(!f.t.GSUB)return out;
+  const d=f.dv||new DataView(f.buf.buffer||f.buf,f.buf.byteOffset||0),o=f.t.GSUB.o,u=p=>d.getUint16(p),fl=o+u(o+6),ll=o+u(o+8),want=new Set();
+  for(let i=0;i<u(fl);i++){const r=fl+2+6*i,tag=String.fromCharCode(d.getUint8(r),d.getUint8(r+1),d.getUint8(r+2),d.getUint8(r+3));
+    if(!/^(aalt|salt|swsh|cswh|titl|hist|ss\d\d|cv\d\d|smcp|c2sc|onum|lnum|pnum|tnum|sups|subs|ordn|case|init|medi|fina|isol)$/.test(tag))continue;
+    const ft=fl+u(r+4);for(let k=0;k<u(ft+2);k++)want.add(u(ft+4+2*k))}
+  const cov=p=>{const a=[];if(u(p)===1){for(let i=0;i<u(p+2);i++)a.push(u(p+4+2*i))}
+    else for(let i=0;i<u(p+2);i++){const r=p+4+6*i;for(let g=u(r);g<=u(r+2);g++)a.push(g)}return a};
+  const add=(g,x)=>{if(g===x)return;let a=out.get(g);if(!a)out.set(g,a=new Set());a.add(x)};
+  for(const li of want){const L=ll+u(ll+2+2*li);
+    for(let k=0;k<u(L+4);k++){let st=L+u(L+6+2*k),type=u(L);
+      if(type===7){type=u(st+2);st+=d.getUint32(st+4)}
+      if(type!==1&&type!==3)continue;
+      cov(st+u(st+2)).forEach((g,i)=>{
+        if(type===1)add(g,u(st)===1?(g+d.getInt16(st+4))&0xFFFF:u(st+6+2*i));
+        else{const as=st+u(st+6+2*i);for(let j=0;j<u(as);j++)add(g,u(as+2+2*j))}})}}
+  return out;
+}
+function build(buf){
+  try{
+    const f=Kern.readInfo(buf),tabs={},m=new Map();
+    for(const t in f.t)tabs[t]=new Uint8Array(f.buf.slice(f.t[t].o,f.t[t].o+f.t[t].l));
+    for(let g=1;g<f.ng;g++)m.set(BASE+g,g);
+    tabs.cmap=Gen.cmapTable(m);
+    map=new Map(f.cmap);
+    let alts=new Map();try{alts=gsub(f)}catch(e){console.warn(e)}
+    rev=new Map();for(const[g,a]of alts){const list=[g,...a];for(const x of list)if(!rev.has(x)||x===g)rev.set(x,list)}
+    const no=++seq,ff=new FontFace(FAM,Kern.assemble(tabs,f.sfnt));
+    ff.load().then(()=>{if(no!==seq)return;if(face)document.fonts.delete(face);face=ff;document.fonts.add(ff);Prev.render()}).catch(e=>console.warn(e));
+  }catch(e){console.warn(e)}
+}
+const ch=g=>String.fromCodePoint(BASE+g);
+const gidOf=c=>{const cp=c.codePointAt(0);return cp>BASE?cp-BASE:map.get(cp)};
+function variants(c){
+  const g=gidOf(c),list=g==null?null:rev.get(g);if(!list)return[];
+  const plain=new Map();for(const[cp,x]of map)if(!plain.has(x))plain.set(x,String.fromCodePoint(cp));
+  return list.map((x,i)=>({show:ch(x),put:i===0&&plain.has(x)?plain.get(x):ch(x),on:x===g}));
+}
+return{FAM,build,ch,variants};
+})();
+
 const Prev=(()=>{
 const $=id=>document.getElementById(id),W=1080,QW=4.3,QH=3.16,PI=Math.PI,KEY='viethoa-preview';
 const NAMES={bg:'Nền',main:'Chính',accent:'Nhấn',light:'Sáng'},PAL0={bg:'#eaf4ff',main:'#002a8a',accent:'#3f6fd8',light:'#ffffff'};
@@ -13110,7 +13216,7 @@ function rectPath(e){
  P.closePath();return P;
 }
 const famOf=e=>e.ff==='alt'?ALT:(e.ff==='custom'&&e.fn?e.fn:fam);
-const fontStr=e=>`${e.size}px "${String(famOf(e)).replace(/"/g,'')}", "${fam}", "${ALT}", system-ui, sans-serif`;
+const fontStr=e=>`${e.size}px "${String(famOf(e)).replace(/"/g,'')}", "${fam}", "${VHAlt.FAM}", "${ALT}", system-ui, sans-serif`;
 function setF(c,e){c.font=fontStr(e);c.fontKerning='normal';if('letterSpacing' in c)c.letterSpacing=(e.ls||0)+'px'}
 function wrap(c,e,ls){const out=[];for(const para of String(e.text).split('\n')){let line='';for(const wd of para.split(' ')){const t=line?line+' '+wd:wd;if(line&&c.measureText(t).width-ls>e.w){out.push(line);line=wd}else line=t}out.push(line)}return out}
 function drawEl(c,e){
@@ -13173,7 +13279,7 @@ const ICO={l:'M4 6h16M4 10h10M4 14h16M4 18h10',c:'M4 6h16M7 10h10M4 14h16M7 18h1
 const sep='<i class="pvs"></i>';
 const pb=(a,k,v,on,path,title)=>`<button type="button" class="pvb" data-a="${a}" data-k="${k}" data-v="${v}" aria-pressed="${on}" title="${title}" aria-label="${title}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></button>`;
 const tb=(a,k,v,on,txt,title)=>`<button type="button" class="pvb" data-a="${a}" data-k="${k}" data-v="${v}" aria-pressed="${on}" title="${title}">${txt}</button>`;
-const stp=(l,k,val,d,title)=>`<span class="pvg" title="${title}"><span class="pvl">${l}</span><button type="button" class="pvb" data-a="step" data-k="${k}" data-d="${-d}" aria-label="${title} giảm">−</button><b>${val}</b><button type="button" class="pvb" data-a="step" data-k="${k}" data-d="${d}" aria-label="${title} tăng">+</button></span>`;
+const stp=(l,k,val,d,title)=>`<span class="pvg" title="${title}"><span class="pvl">${l}</span><button type="button" class="pvb" data-a="step" data-k="${k}" data-d="${-d}" aria-label="${title} giảm">−</button><input class="pvn" type="text" inputmode="decimal" data-a="num" data-k="${k}" value="${val}" aria-label="${title}"><button type="button" class="pvb" data-a="step" data-k="${k}" data-d="${d}" aria-label="${title} tăng">+</button></span>`;
 const sw=(k,v,nul,l)=>{const isP=String(v||'').startsWith('p:'),cus=v!=null&&!isP;
  return `<span class="pvg">${l?`<span class="pvl">${l}</span>`:''}${Object.keys(NAMES).map(p=>`<button type="button" class="pvsw" data-a="col" data-k="${k}" data-v="p:${p}" aria-pressed="${v==='p:'+p}" title="${NAMES[p]}" style="background:${pal[p]}"></button>`).join('')}<label class="pvsw" aria-pressed="${cus}" title="Màu riêng" style="background:${cus?hx(v):'conic-gradient(#f33,#fc3,#3c6,#3cf,#63f,#f3c,#f33)'}"><input type="color" data-a="cpick" data-k="${k}" value="${hx(v)}"></label>${nul?`<button type="button" class="pvsw pvno" data-a="none" data-k="${k}" aria-pressed="${v==null}" title="Không">∅</button>`:''}</span>`};
 const opc=e=>`<label class="pvg" title="Độ mờ"><span class="pvl">Mờ</span><input type="range" min="5" max="100" data-a="op" value="${Math.round((e.op==null?1:e.op)*100)}"></label>`;
@@ -13200,7 +13306,8 @@ function placeBar(){const b=$('pvBar'),e=curEl();if(!e||drag){b.hidden=true;retu
  let x=ox+e.x*s,y=oy+e.y*s-bh-10;
  if(y<oy+2){y=oy+(e.y+e.h)*s+10;if(y+bh>oy+c.height-2)y=oy+8}
  x=Math.max(0,Math.min(x,h.width-bw));b.style.left=x+'px';b.style.top=y+'px'}
-function inspector(){for(const b of document.querySelectorAll('#pvPanel [data-act],#pvPanel [data-al]'))b.disabled=!curEl();barHtml()}
+let lastTx=null,caret=null,intoText=false;
+function inspector(){const c0=curEl();if(c0&&c0.t==='text')lastTx=c0.id;for(const b of document.querySelectorAll('#pvPanel [data-act],#pvPanel [data-al]'))b.disabled=!curEl();barHtml()}
 
 function setProp(k,v){const e=curEl(),o=k==='bg'?tpl():e;if(!o)return;
  if(k==='rad'){o.rad=[v,v,v,v];o.link=true}else if(k==='cs'){o.cs=[v,v,v,v];o.link=true}else o[k]=v;
@@ -13212,7 +13319,7 @@ let rt=0,ri=0;const stopRep=()=>{clearTimeout(rt);clearInterval(ri)};
 document.addEventListener('pointerup',stopRep);document.addEventListener('pointercancel',stopRep);
 for(const box of[$('pvBar')]){
  box.addEventListener('pointerdown',ev=>{const t=ev.target.closest('[data-a=step]');
-  if(t){ev.preventDefault();const k=t.dataset.k,d=+t.dataset.d;stepProp(k,d);stopRep();rt=setTimeout(()=>{ri=setInterval(()=>stepProp(k,d),70)},380);return}
+  if(t){ev.preventDefault();if(document.activeElement.classList.contains('pvn'))document.activeElement.blur();const k=t.dataset.k,d=+t.dataset.d;stepProp(k,d);stopRep();rt=setTimeout(()=>{ri=setInterval(()=>stepProp(k,d),70)},380);return}
   if(ev.target.closest('button'))ev.preventDefault()});
  box.addEventListener('click',ev=>{const t=ev.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,k=t.dataset.k,e=curEl();
   if(a==='col'){setProp(k,t.dataset.v);inspector()}
@@ -13222,12 +13329,17 @@ for(const box of[$('pvBar')]){
   else if(a==='sym'&&e){if(e.lk)sel=symOff(e).id;else symOn(e);inspector();draw();save()}
   else if(a==='step'&&ev.detail===0)stepProp(k,+t.dataset.d)});
  const onv=ev=>{const t=ev.target,a=t.dataset.a,k=t.dataset.k;if(!a)return;
-  if(a==='cpick'){setProp(k,t.value);if(ev.type==='change')inspector()}
+  if(a==='num'){if(ev.type!=='change')return;const el=curEl(),[mn,mx,dp]=LIM[k];if(!el)return;
+    let v=parseFloat(t.value.replace(',','.'));if(isFinite(v)){v=Math.min(mx,Math.max(mn,+v.toFixed(dp)));setProp(k,v)}else v=+(k==='rad'?el.rad[0]:el[k])||0;
+    t.value=k==='lh'?v.toFixed(2):v}
+  else if(a==='cpick'){setProp(k,t.value);if(ev.type==='change')inspector()}
   else if(a==='op')setProp('op',t.value/100);
   else if(a==='ff'){if(ev.type==='change'){setProp('ff',t.value);inspector()}}
   else if(a==='cs'){if(ev.type==='change')setProp('cs',t.value)}
   else if(a==='fn')setProp('fn',t.value);
   else if(a==='gtext')setProp('text',t.value)};
+ box.addEventListener('focusin',ev=>{if(ev.target.classList.contains('pvn'))ev.target.select()});
+ box.addEventListener('keydown',ev=>{if(ev.target.classList.contains('pvn')){ev.stopPropagation();if(ev.key==='Enter')ev.target.blur()}});
  box.addEventListener('input',onv);box.addEventListener('change',onv);
 }
 $('pvBar').addEventListener('change',async ev=>{
@@ -13246,14 +13358,58 @@ function placeEdit(){if(editId==null){edBox.hidden=true;return}
  const s=scale(),c=cv.getBoundingClientRect(),h=edBox.parentNode.getBoundingClientRect();
  edBox.hidden=false;
  Object.assign(edBox.style,{left:(c.left-h.left+e.x*s)+'px',top:(c.top-h.top+e.y*s)+'px',width:e.w*s+'px',height:e.h*s+'px',justifyContent:e.va==='t'?'flex-start':e.va==='b'?'flex-end':'center'});
- Object.assign(edDiv.style,{font:`${e.size*s}px "${String(famOf(e)).replace(/"/g,'')}", "${fam}", "${ALT}", system-ui, sans-serif`,lineHeight:String(e.lh),textAlign:e.al==='l'?'left':e.al==='r'?'right':'center',color:colr(e.color),letterSpacing:(e.ls||0)*s+'px',opacity:String(e.op==null?1:e.op)})}
-function startEdit(e){if(!e||e.t!=='text')return;endEdit();editId=e.id;edDiv.textContent=e.text;draw();edDiv.focus();
+ Object.assign(edDiv.style,{font:`${e.size*s}px "${String(famOf(e)).replace(/"/g,'')}", "${VHAlt.FAM}", "${fam}", "${ALT}", system-ui, sans-serif`,lineHeight:String(e.lh),textAlign:e.al==='l'?'left':e.al==='r'?'right':'center',color:colr(e.color),letterSpacing:(e.ls||0)*s+'px',opacity:String(e.op==null?1:e.op)})}
+function startEdit(e){if(!e||e.t!=='text')return;endEdit();editId=lastTx=e.id;caret=null;edDiv.textContent=e.text;draw();edDiv.focus();
  const r=document.createRange();r.selectNodeContents(edDiv);const g=getSelection();g.removeAllRanges();g.addRange(r)}
 function endEdit(){if(editId==null)return;const id=editId,e=tpl().els.find(o=>o.id===id);editId=null;
  if(e){const t=edDiv.innerText.replace(/\n$/,'');if(e.auto&&t!==e.text)e.edited=true;e.text=t}edBox.hidden=true;draw();save()}
 edDiv.addEventListener('blur',endEdit);
 edDiv.addEventListener('keydown',ev=>{if(ev.key==='Escape'){ev.preventDefault();edDiv.blur()}});
 edDiv.addEventListener('paste',ev=>{if(edDiv.contentEditable!=='plaintext-only'){ev.preventDefault();document.execCommand('insertText',false,(ev.clipboardData||window.clipboardData).getData('text'))}});
+// ---- bôi đen 1 chữ: hiện các dạng thay thế ngay dưới chữ (giống Illustrator) ----
+const altPop=document.createElement('div');altPop.hidden=true;altPop.setAttribute('role','toolbar');altPop.setAttribute('aria-label','Glyph thay thế');
+altPop.style.cssText='position:fixed;z-index:60;display:flex;flex-wrap:wrap;gap:2px;padding:4px;max-width:min(300px,94vw);max-height:200px;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px -8px #0006';
+document.body.appendChild(altPop);
+function altSync(){
+ const g=getSelection();
+ if(editId==null||!g.rangeCount||!edDiv.contains(g.anchorNode)||!edDiv.contains(g.focusNode)){altPop.hidden=true;return}
+ const r=g.getRangeAt(0),pre=document.createRange();pre.selectNodeContents(edDiv);pre.setEnd(r.startContainer,r.startOffset);
+ const a=pre.toString().length,t=r.toString();caret={id:editId,a,b:a+t.length};
+ const list=[...t].length===1?VHAlt.variants(t):[];
+ if([...t].length!==1||!t.trim()){altPop.hidden=true;return}
+ altPop.textContent=list.length?'':`Font không khai báo dạng thay thế cho “${t}”`;
+ for(const v of list){const b=document.createElement('button');b.type='button';b.textContent=v.show;b.setAttribute('aria-pressed',v.on);
+  b.style.cssText=`min-width:40px;height:44px;padding:0 6px;font:28px/1 "${VHAlt.FAM}";color:inherit;background:none;border-radius:7px;cursor:pointer;border:2px solid ${v.on?'var(--accent)':'transparent'}`;
+  b.onclick=()=>{document.execCommand('insertText',false,v.put);
+   const s2=getSelection(),n=s2.focusNode,o=s2.focusOffset;
+   if(n&&n.nodeType===3&&o>=v.put.length)s2.setBaseAndExtent(n,o-v.put.length,n,o);
+   const el=tpl().els.find(x=>x.id===editId);if(el){el.text=edDiv.innerText.replace(/\n$/,'');if(el.auto)el.edited=true;draw();save()}};
+  altPop.appendChild(b)}
+ altPop.hidden=false;
+ const q=r.getBoundingClientRect(),w=altPop.offsetWidth,h=altPop.offsetHeight;
+ altPop.style.left=Math.max(4,Math.min(q.left,innerWidth-w-4))+'px';
+ altPop.style.top=(q.bottom+6+h>innerHeight?Math.max(4,q.top-h-6):q.bottom+6)+'px';
+}
+altPop.addEventListener('mousedown',ev=>ev.preventDefault());
+document.addEventListener('selectionchange',altSync);
+addEventListener('scroll',ev=>{if(!altPop.hidden&&!altPop.contains(ev.target))altSync()},true);
+edDiv.addEventListener('blur',()=>{altPop.hidden=true});
+// Ctrl+V glyph khi đang gõ trong textbox
+edDiv.addEventListener('paste',ev=>{const m=/data-vhglyph="([A-Za-z0-9+\/=]+)"/.exec(ev.clipboardData.getData('text/plain'));if(!m)return;
+ ev.preventDefault();ev.stopImmediatePropagation();
+ try{document.execCommand('insertText',false,glyphText(JSON.parse(decodeURIComponent(escape(atob(m[1]))))))}catch(e){}},true);
+// chèn glyph thành ký tự: glyph có Unicode dùng ký tự thật (giữ kerning), còn lại dùng mã riêng
+function glyphText(list){return list.filter(g=>g&&g.ink&&g.gid>0).map(g=>{const m=/^U\+([0-9A-F]+)$/.exec(g.name||''),cp=m?parseInt(m[1],16):0;
+ return cp>32?String.fromCodePoint(cp):VHAlt.ch(g.gid)}).join('')}
+function intoBox(list){
+ endEdit();const c=curEl(),e=c&&c.t==='text'?c:tpl().els.find(o=>o.id===lastTx&&o.t==='text');
+ const add=e?glyphText(list):'';if(!add)return 0;
+ const t=String(e.text);let a=t.length,b=a;
+ if(caret&&caret.id===e.id&&caret.b<=t.length&&!(caret.a===0&&caret.b===t.length)){a=caret.a;b=caret.b}
+ e.text=t.slice(0,a)+add+t.slice(b);if(e.auto)e.edited=true;
+ const p=a+add.length;caret={id:e.id,a:p,b:p};
+ sel=lastTx=e.id;inspector();draw();save();return [...add].length;
+}
 const TABIC=[
  '<rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="16" cy="12" r="2"/><path d="M7 12h4"/>',
  '<path d="M10 8H8a3 3 0 0 0-3 3v5h5v-5H6.5"/><path d="M19 8h-2a3 3 0 0 0-3 3v5h5v-5h-3.5"/>',
@@ -13390,6 +13546,7 @@ autoName();draw();
 // ---- glyph dạng vector (kể cả glyph chưa gán Unicode) ----
 function addGlyphs(list){
  list=(list||[]).filter(g=>g&&typeof g.d==='string'&&g.adv>=0&&g.upm>0).slice(0,60);if(!list.length)return 0;
+ const put=intoBox(list);intoText=put>0;if(put)return put;
  endEdit();const upm=list[0].upm,eff=g=>g.adv>0?g.adv:(g.ink?g.ink[2]-g.ink[0]+g.upm*.1:0),tot=list.reduce((a,g)=>a+eff(g),0);
  const k=Math.min(320/upm,(W-120)/(tot||1));let cx=(W-tot*k)/2;const base=W/2+upm*k*.25,els=[];
  for(const g of list){
@@ -13403,14 +13560,14 @@ function addGlyphs(list){
 document.addEventListener('paste',ev=>{
  if($('s-out').hidden)return;if(ev.target.closest&&ev.target.closest('input,textarea,select,[contenteditable]'))return;
  const t=(ev.clipboardData||window.clipboardData).getData('text/plain')||'',m=/data-vhglyph="([A-Za-z0-9+\/=]+)"/.exec(t);if(!m)return;
- try{const list=JSON.parse(decodeURIComponent(escape(atob(m[1]))));ev.preventDefault();const n=addGlyphs(list);if(typeof App!=='undefined')App.status(n?`Đã dán ${n} glyph vào mẫu đang chọn.`:'Glyph dán vào không có nét để vẽ.',!n)}catch(e){}
+ try{const list=JSON.parse(decodeURIComponent(escape(atob(m[1]))));ev.preventDefault();const n=addGlyphs(list);if(typeof App!=='undefined')App.status(n?`Đã dán ${n} glyph vào ${intoText?'textbox chọn gần nhất':'mẫu đang chọn'}.`:'Glyph dán vào không có nét để vẽ.',!n)}catch(e){}
 });
-return{font(n){fam=n;draw()},name(n){n=String(n||'').trim();if(!n||n===fname)return;fname=n;autoName();draw();save()},render:draw,addGlyphs};
+return{font(n){fam=n;draw()},name(n){n=String(n||'').trim();if(!n||n===fname)return;fname=n;autoName();draw();save()},render:draw,addGlyphs,into:()=>intoText};
 })();
 
 const App=(()=>{
 const $=id=>document.getElementById(id);
-let glyphDirty=true,src=null,gen=null,genBuf=null,fileName='',unit=null,genOn=false,step='check',stale=true,face=null,faceN=0,ready=false,timer=0,scan=null;
+let linkFixOn=false,glyphDirty=true,src=null,gen=null,genBuf=null,fileName='',unit=null,genOn=false,step='check',stale=true,face=null,faceN=0,ready=false,timer=0,scan=null;
 const status=(t,err)=>{const e=$('status');e.textContent=t;e.classList.toggle('error',!!err);toast(t,err)};
 // Thông báo nổi: lỗi giữ lâu hơn (tới khi bấm ×), tạm dừng khi rê chuột, trùng nội dung thì thay thế
 function toast(t,err){
@@ -13490,17 +13647,17 @@ let lastBuf=null;
 // Soát lỗi trước khi xuất: số chữ còn thiếu, số chữ lệch liên kết, số cặp kerning
 function exportCheck(){
   const box=$('exCheckBody');if(!src)return null;
-  let missing=[],off=[];
-  try{const info=Kern.readInfo(lastBuf||finalBuf());missing=Gen.ALL.filter(c=>!Gen.has(info,c));off=Marks.offLinks()}
+  let missing=[],off=[],lk={off:[],skip:[]};
+  try{const info=Kern.readInfo(lastBuf||finalBuf());missing=Gen.ALL.filter(c=>!Gen.has(info,c));lk=Gen.linkCheck(info);off=lk.off.map(x=>x.ch)}
   catch(e){if(box)box.textContent='Không soát được: '+e.message;return null}
   const own=Gen.ALL.filter(c=>Gen.has(src,c)),made=Gen.ALL.filter(c=>!Gen.has(src,c)&&!missing.includes(c));
   const n=Kern.count(),issues=(missing.length?1:0)+(off.length?1:0);
   const fmt=a=>{const u=[...new Set(a)];return u.slice(0,12).join(' ')+(u.length>12?` …+${u.length-12}`:'')};
-  const row=(cls,icon,label,val,go,a)=>`<div class="exrow ${cls}"><span class="exi">${icon}</span><span class="exl">${label}</span><span class="exv" title="${String(val).replace(/<[^>]*>/g,'').replace(/"/g,'&quot;')}">${val}</span>${go?`<button type="button" data-go="${go}">${a} ${IC.arrow}</button>`:''}</div>`;
+  const row=(cls,icon,label,val,go,a)=>`<div class="exrow ${cls}"><span class="exi">${icon}</span><span class="exl">${label}</span><span class="exv" title="${String(val).replace(/<[^>]*>/g,'').replace(/"/g,'&quot;')}">${val}</span>${go?`<button type="button" ${go[0]==='@'?`data-act="${go.slice(1)}"`:`data-go="${go}"`}>${a} ${IC.arrow}</button>`:''}</div>`;
   if(box)box.innerHTML=`<div class="exverdict ${issues?'bad':'ok'}">${issues?`${IC.warn} Còn ${issues} mục cần xem`:`${IC.ok} Sẵn sàng xuất`}</div>`
     +(missing.length?row('bad',IC.warn,'Chữ Việt',`thiếu ${missing.length}: ${esc(fmt(missing))}`,'check','Xem'):row('ok',IC.ok,'Chữ Việt',`${Gen.ALL.length}/${Gen.ALL.length}`))
     +row('neu','–','Nguồn chữ',`font có sẵn ${own.length} · trang dựng ${made.length}`+(made.length?`: ${esc(fmt(made))}`:''))
-    +(off.length?row('bad',IC.warn,'Liên kết dấu',`lệch ${off.length}: ${esc(fmt(off))}`,'mark','Mở'):row('ok',IC.ok,'Liên kết dấu','đạt'))
+    +(off.length?row('bad',IC.warn,'Liên kết dấu',`lệch ${off.length} (phần chung không trùng chữ cha): ${esc(fmt(off))}`,'@linkfix','Dựng lại'):row('ok',IC.ok,'Liên kết dấu',`đạt${linkFixOn?' (đã dựng lại cho khớp)':''}${lk.skip.length?` · ${lk.skip.length} chữ dính liền, không soát được`:''}`))
     +(n?(()=>{let st=null;try{st=Kern.stats()}catch(e){}
       const cls=st&&st.nL?` → ${st.nL}×${st.nR} class (GPOS)`:'',big=st&&st.pairs>st.kernMax;
       return row(big?'bad':'ok',big?IC.warn:IC.ok,'Kerning',`${st?st.pairs:n} cặp${cls}${big?` · vượt ${st.kernMax} cặp: bảng kern cũ sẽ bị bỏ, chỉ còn GPOS`:''}`,'kern','Mở')})()
@@ -13511,7 +13668,7 @@ function sync(){ // đưa chỉnh dấu mới nhất sang kerning và phần so�
   if(!stale)return;
   const buf=finalBuf();lastBuf=buf;Kern.refresh(buf,fileName,unit);Meta.show(buf,fileName);stale=false;
   const name='vh'+(++faceN),f=new FontFace(name,buf);
-  f.load().then(()=>{if(name!=='vh'+faceN)return;if(face)document.fonts.delete(face);face=f;document.fonts.add(f);$('proof').style.fontFamily=name;Prev.font(name);Prev.name(src.family)},()=>status('Trình duyệt từ chối font vừa dựng.',true));
+  f.load().then(()=>{if(name!=='vh'+faceN)return;if(face)document.fonts.delete(face);face=f;document.fonts.add(f);$('proof').style.fontFamily=name;VHAlt.build(buf);Prev.font(name);Prev.name(src.family)},()=>status('Trình duyệt từ chối font vừa dựng.',true));
 }
 function tile(info,ch,cls){
   if(!Gen.has(info,ch))return`<div class="tile miss"><span>${ch}</span><small>${ch}</small></div>`;
@@ -13529,6 +13686,7 @@ function rebuild(keepPad){
   genBuf=src.buf;gen=Gen.plan(src,opts());
   const use=genOn?gen.glyphs:new Map([...gen.glyphs].filter(([c])=>force.has(c)));
   if(use.size)genBuf=Gen.addGlyphs(src,use,Marks.encodeGlyph,Kern.assemble);
+  if(linkFixOn){const ci=Kern.readInfo(genBuf),fx=Gen.linkFix(ci);if(fx.size)genBuf=Gen.addGlyphs(ci,fx,Marks.encodeGlyph,Kern.assemble)}
   const cur=Kern.readInfo(genBuf);
   scan=Marks.open(genBuf,cur,unit);Marks.load(adj);Marks.render();stale=true;
   const missing=Gen.ALL.filter(c=>!Gen.has(src,c)),left=Gen.ALL.filter(c=>!Gen.has(cur,c)),added=genOn?gen.glyphs.size:0;
@@ -13676,7 +13834,7 @@ const Glyph=(()=>{
     if(!gs.length)return;const cut=gs.length>MAXADD;gs=gs.slice(0,MAXADD);
     const n=Prev.addGlyphs(gs.map(pack));
     if(!n)return status('Glyph đã chọn không có nét để vẽ (glyph rỗng).',true);
-    show('out');status(`Đã thêm ${n} glyph vào mẫu đang chọn ở Xem thử${cut?` (chỉ thêm ${MAXADD} glyph đầu)`:''}.`);
+    show('out');status(`Đã thêm ${n} glyph vào ${Prev.into()?'textbox chọn gần nhất':'mẫu đang chọn'} ở Xem thử${cut?` (chỉ thêm ${MAXADD} glyph đầu)`:''}.`);
   }
   G('glQ').addEventListener('input',e=>{clearTimeout(tm);tm=setTimeout(()=>{q=e.target.value;if(info)refilter()},180)});
   G('glF').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b||!info)return;filt=b.dataset.f;
@@ -13788,7 +13946,7 @@ function openFont(buf,name,remember,fromSfd){
     else if($('outFmt'))$('outFmt').value=typeof fromSfd==='string'?fromSfd:fromSfd?'sfd':(/^(sfd|ufoz)$/.test($('outFmt').value)?'ttf':$('outFmt').value);
     name=name.replace(/\.otf$/i,'.ttf');
     const info=Kern.readInfo(buf);Zoom.setUpm(info.upm);
-    ready=false;src=info;fileName=name;found=Gen.detectUnit(src);gridSet=null;useGrid();genOn=false;setChk('replaceChk',false);setChk('hornChk',false);setChk('opticalChk',true);setChk('ruleChk',true);dAuto=true;Studio.load();force.clear();Meta.set({});$('gap').value=1;$('tonePos').value='side';
+    ready=false;src=info;fileName=name;found=Gen.detectUnit(src);gridSet=null;useGrid();genOn=false;linkFixOn=false;setChk('replaceChk',false);setChk('hornChk',false);setChk('opticalChk',true);setChk('ruleChk',true);dAuto=true;Studio.load();force.clear();Meta.set({});$('gap').value=1;$('tonePos').value='side';
     Marks.clear();Kern.load([]);Kern.setSource(buf);
     let saved=null;try{saved=JSON.parse(localStorage.getItem(storeKey()))}catch(e){}
     if(saved)apply(saved);else rebuild();
@@ -13909,7 +14067,8 @@ const doExportAll=async()=>{if(!src)return;
     status(`Đã xuất ${files.length} file vào ${base}_tat_ca.zip: ${files.map(f=>f.name.split('.').pop()).join(', ')}`+(failed.length?` · không xuất được: ${failed.join(', ')}`:''),!!failed.length);
   }catch(e){status('Không xuất được: '+e.message,true)}
 };
-$('exCheck').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
+$('exCheck').addEventListener('click',e=>{const a=e.target.closest('[data-act="linkfix"]');if(a){try{linkFixOn=true;rebuild();changed();status('Đã dựng lại các chữ lệch: chép nguyên hình chữ cha (ê, e, ơ…), giữ dấu đúng chỗ so với mũ/thân.')}catch(x){linkFixOn=false;status('Không dựng lại được: '+x.message,true)}return}
+  const b=e.target.closest('[data-go]');if(b)show(b.dataset.go)});
 $('exp2').addEventListener('click',doExport);
 $('expAll').addEventListener('click',doExportAll);
 {const K='viethoa:proofSize',r=$('proofSize'),o=$('proofSizeOut');let v=32;try{v=+localStorage.getItem(K)||32}catch(e){}
