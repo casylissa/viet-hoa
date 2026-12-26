@@ -427,6 +427,36 @@ header .navrow nav{gap:clamp(0px,calc(2cqw - 16px),6px)}
   .navrow{flex-wrap:nowrap;column-gap:8px}
 }
 .pvbar input[type=range]{accent-color:var(--accent);width:90px}
+/* thanh nổi gộp nhóm: 1 hàng, tuỳ chọn phụ nằm trong bảng mở ra */
+.pvbar{flex-wrap:nowrap;width:max-content}
+.pvbar .pvg{padding:0 2px}
+.pvbar .pvs{margin:0 3px}
+.pvbar input.pvn{width:3.4em}
+.pvbar .pvpop{position:relative;display:inline-flex}
+.pvbar .pvtrig{gap:4px}
+.pvbar .pvtrig[aria-expanded="true"]{background:var(--soft,var(--bg))}
+.pvbar .pvchev{width:8px!important;height:5px!important;opacity:.55}
+.pvbar .pvdot{width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.pvbar .pvdot.ring{background:none;border:5px solid var(--c);box-sizing:border-box}
+.pvbar .pvdot.none{background:linear-gradient(135deg,transparent 45%,#d33 45% 55%,transparent 55%);border:1px solid var(--line)}
+.pvbar .pvpp{position:absolute;z-index:2;top:calc(100% + 9px);left:0;display:flex;flex-direction:column;gap:4px;width:max-content;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px -8px rgba(31,79,180,.34)}
+.pvbar .pvpp.up{top:auto;bottom:calc(100% + 9px)}
+.pvbar .pvpp[hidden]{display:none}
+.pvbar .pvrow{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.pvbar .pvrow>.pvg,.pvbar .pvrow>select{flex:1;max-width:none}
+.pvbar .pvpp .pvl{min-width:2.6em;margin-right:auto}
+.pvbar .pvpp input[type=range]{flex:1;width:auto;min-width:90px}
+.pvbar .pvpp .pvsw{width:26px;height:26px}
+.pvbar .pvpp textarea{width:220px}
+.pvbar .pvpp .pvfn{flex:1;width:170px;max-width:none}
+.pvbar .pvpp label.pvb{flex:1}
+.pvbar .pvpp .pvsw{min-width:26px;min-height:26px;flex:none}
+.pvbar.tight{padding:4px;gap:4px 0}
+.pvbar.tight>.pvg>.pvl,.pvbar.tight>.pvs,.pvbar.tight .pvchev{display:none}
+.pvbar.tight .pvb{min-width:28px;padding:0 3px}
+.pvbar.tight select{max-width:78px;padding:0 2px}
+.pvbar.tight input.pvn{width:2.8em}
+.pvbar.wrap{flex-wrap:wrap}
 /* ── kerning-header-bar ── */
 #stackPanel .stkhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 
@@ -13284,28 +13314,54 @@ const sw=(k,v,nul,l)=>{const isP=String(v||'').startsWith('p:'),cus=v!=null&&!is
  return `<span class="pvg">${l?`<span class="pvl">${l}</span>`:''}${Object.keys(NAMES).map(p=>`<button type="button" class="pvsw" data-a="col" data-k="${k}" data-v="p:${p}" aria-pressed="${v==='p:'+p}" title="${NAMES[p]}" style="background:${pal[p]}"></button>`).join('')}<label class="pvsw" aria-pressed="${cus}" title="Màu riêng" style="background:${cus?hx(v):'conic-gradient(#f33,#fc3,#3c6,#3cf,#63f,#f3c,#f33)'}"><input type="color" data-a="cpick" data-k="${k}" value="${hx(v)}"></label>${nul?`<button type="button" class="pvsw pvno" data-a="none" data-k="${k}" aria-pressed="${v==null}" title="Không">∅</button>`:''}</span>`};
 const opc=e=>`<label class="pvg" title="Độ mờ"><span class="pvl">Mờ</span><input type="range" min="5" max="100" data-a="op" value="${Math.round((e.op==null?1:e.op)*100)}"></label>`;
 const fontBar=e=>`<select data-a="ff" aria-label="Font">${[['main','Font chính'],['alt','Inter'],['custom','Font khác…']].map(([a,b])=>`<option value="${a}"${(e.ff||'main')===a?' selected':''}>${b}</option>`).join('')}</select>`
- +(e.ff==='custom'?`<input type="text" class="pvfn" list="pvFonts" data-a="fn" value="${ea(e.fn)}" placeholder="Tên font" autocomplete="off" aria-label="Tên font"><datalist id="pvFonts">${[...userFonts,...SYSF].map(n=>`<option value="${ea(n)}">`).join('')}</datalist><label class="pvb" for="pvFontFile" title="Tải file font (.ttf .otf .woff)">⇪ File font</label><input id="pvFontFile" type="file" accept=".ttf,.otf,.woff,.woff2">`:'');
+ +(e.ff==='custom'?pop('font',svgI('M4 20h4L19 9l-4-4L4 16zM13 7l4 4'),'Tên font và file font',row(`<input type="text" class="pvfn" list="pvFonts" data-a="fn" value="${ea(e.fn)}" placeholder="Tên font" autocomplete="off" aria-label="Tên font">`)+row(`<datalist id="pvFonts">${[...userFonts,...SYSF].map(n=>`<option value="${ea(n)}">`).join('')}</datalist><label class="pvb" for="pvFontFile" title="Tải file font (.ttf .otf .woff)">⇪ File font</label><input id="pvFontFile" type="file" accept=".ttf,.otf,.woff,.woff2">`)):'');;
+// gộp nhóm: mỗi nhóm phụ là 1 nút, bấm mới mở bảng nhỏ (giữ mở qua các lần vẽ lại thanh)
+let openPop=null;
+const chev='<svg class="pvchev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>';
+const pop=(id,face,title,body)=>{const on=!!openPop&&openPop.id===id&&openPop.el===sel;
+ return `<span class="pvpop"><button type="button" class="pvb pvtrig" data-a="pop" data-id="${id}" aria-expanded="${on}" title="${title}" aria-label="${title}">${face}${chev}</button><span class="pvpp" role="group" aria-label="${title}"${on?'':' hidden'}>${body}</span></span>`};
+const row=h=>`<span class="pvrow">${h}</span>`;
+const svgI=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const dot=(v,ring)=>{const c=v==null?null:String(v).startsWith('p:')?pal[String(v).slice(2)]:hx(v);
+ return `<i class="pvdot${ring?' ring':''}${c?'':' none'}"${c?` style="--c:${c}"`:''}></i>`};
+const colPop=(e,k='color')=>pop('col',dot(e[k]),'Màu và độ mờ',row(sw(k,e[k],false,''))+row(opc(e)));
+function placePop(){const b=$('pvBar'),p=b.querySelector('.pvpp:not([hidden])');if(!p)return;
+ p.style.left='0px';p.classList.remove('up');
+ const h=b.parentNode.getBoundingClientRect();let r=p.getBoundingClientRect();
+ const dx=Math.min(0,h.right-r.right);p.style.left=Math.max(dx,h.left-r.left)+'px';
+ if(r.bottom>innerHeight-4&&b.getBoundingClientRect().top-r.height-8>0)p.classList.add('up')}
+function setPop(id){openPop=id?{id,el:sel}:null;barHtml()}
+document.addEventListener('pointerdown',ev=>{if(openPop&&!$('pvBar').contains(ev.target)){openPop=null;
+ for(const p of $('pvBar').querySelectorAll('.pvpp'))p.hidden=true;for(const t of $('pvBar').querySelectorAll('.pvtrig'))t.setAttribute('aria-expanded','false')}},true);
+$('pvBar').addEventListener('keydown',ev=>{if(ev.key==='Escape'&&openPop){ev.preventDefault();ev.stopPropagation();const id=openPop.id;setPop(null);$('pvBar').querySelector(`[data-id="${id}"]`)?.focus()}});
 function barHtml(){const e=curEl(),b=$('pvBar');
  if(!e){b.innerHTML='';b.hidden=true;return}
  let h='';
- if(e.t==='text')h=fontBar(e)+sep+stp('Cỡ','size',Math.round(e.size),4,'Cỡ chữ')+stp('Dòng','lh',(+e.lh).toFixed(2),.05,'Dãn dòng')+stp('Chữ','ls',Math.round(e.ls||0),1,'Dãn chữ')
-  +sep+pb('set','al','l',e.al==='l',ICO.l,'Căn trái')+pb('set','al','c',e.al==='c',ICO.c,'Căn giữa')+pb('set','al','r',e.al==='r',ICO.r,'Căn phải')
-  +sep+pb('set','va','t',e.va==='t',ICO.t,'Sát trên')+pb('set','va','m',e.va==='m',ICO.m,'Giữa khung')+pb('set','va','b',e.va==='b',ICO.b,'Sát dưới')
-  +sep+sw('color',e.color,false,'')+opc(e);
- else if(e.t==='rect')h=sw('fill',e.fill,true,'Nền')+sep+sw('stroke',e.stroke,true,'Viền')+stp('Dày','sw',Math.round(e.sw*2)/2,1,'Dày viền')
-  +sep+stp('Bo','rad',Math.round(e.rad[0]||0),4,'Bo góc')+`<select data-a="cs" aria-label="Kiểu góc">${STY.map(([a,b2])=>`<option value="${a}"${e.cs[0]===a?' selected':''}>${b2}</option>`).join('')}</select>`+sep+opc(e);
- else if(e.t==='quote')h=tb('set','kind','open',e.kind==='open','“ Mở','Dấu mở')+tb('set','kind','close',e.kind==='close','” Đóng','Dấu đóng')+tb('tog','it','',!!e.it,'Nghiêng','Nghiêng')
-  +sep+stp('Cỡ','r',Math.round(e.r),3,'Cỡ dấu')+sep+sw('color',e.color,false,'')+opc(e)+sep+`<button type="button" class="pvb" data-a="sym" aria-pressed="${!!e.lk}" title="Tự tạo dấu bóng đối xứng qua tâm khung">⇋ Đối xứng</button>`;
- else if(e.t==='icon')h=sw('color',e.color,false,'')+sep+stp('Nét','sw',Math.round(e.sw*2)/2,1,'Độ dày nét')+sep+opc(e);
-  else if(e.t==='glyph')h=sw('color',e.color,false,'')+opc(e)+sep+tb('tog','free','',!!e.free,'Kéo tự do','Cho phép kéo méo tỉ lệ');
- else if(e.t==='grid')h=fontBar(e)+sep+stp('Cỡ','size',Math.round(e.size),4,'Cỡ chữ')+sep+sw('color',e.color,false,'')+opc(e)+sep+`<textarea data-a="gtext" rows="2" spellcheck="false" title="Mỗi hàng một dòng, các chữ cách nhau bằng dấu cách">${ea(e.text)}</textarea>`;
- b.innerHTML=h;placeBar();
+ if(e.t==='text')h=fontBar(e)+sep+stp('Cỡ','size',Math.round(e.size),4,'Cỡ chữ')+sep
+  +pop('spc',svgI('M10 6h10M10 12h10M10 18h10M4 5v14M2 7l2-2 2 2M2 17l2 2 2-2'),'Dãn dòng và dãn chữ',row(stp('Dòng','lh',(+e.lh).toFixed(2),.05,'Dãn dòng'))+row(stp('Chữ','ls',Math.round(e.ls||0),1,'Dãn chữ')))
+  +pop('aln',svgI(ICO[e.al]||ICO.c),'Căn chữ',row(pb('set','al','l',e.al==='l',ICO.l,'Căn trái')+pb('set','al','c',e.al==='c',ICO.c,'Căn giữa')+pb('set','al','r',e.al==='r',ICO.r,'Căn phải'))
+   +row(pb('set','va','t',e.va==='t',ICO.t,'Sát trên')+pb('set','va','m',e.va==='m',ICO.m,'Giữa khung')+pb('set','va','b',e.va==='b',ICO.b,'Sát dưới')))
+  +colPop(e);
+ else if(e.t==='rect')h=pop('fill',dot(e.fill)+'<span>Nền</span>','Màu nền',row(sw('fill',e.fill,true,'')))
+  +pop('line',dot(e.stroke,true)+'<span>Viền</span>','Viền',row(sw('stroke',e.stroke,true,''))+row(stp('Dày','sw',Math.round(e.sw*2)/2,1,'Dày viền')))
+  +sep+pop('rad','<span>Góc</span>','Bo góc và kiểu góc',row(stp('Bo','rad',Math.round(e.rad[0]||0),4,'Bo góc'))+row(`<select data-a="cs" aria-label="Kiểu góc">${STY.map(([a,b2])=>`<option value="${a}"${e.cs[0]===a?' selected':''}>${b2}</option>`).join('')}</select>`))
+  +pop('op','<span>Mờ</span>','Độ mờ',row(opc(e)));
+ else if(e.t==='quote')h=tb('set','kind','open',e.kind==='open','“','Dấu mở')+tb('set','kind','close',e.kind==='close','”','Dấu đóng')+tb('tog','it','',!!e.it,'<em>I</em>','Nghiêng')
+  +sep+stp('Cỡ','r',Math.round(e.r),3,'Cỡ dấu')+sep+colPop(e)+`<button type="button" class="pvb" data-a="sym" aria-pressed="${!!e.lk}" title="Đối xứng: tự tạo dấu bóng qua tâm khung" aria-label="Đối xứng">⇋</button>`;
+ else if(e.t==='icon')h=stp('Nét','sw',Math.round(e.sw*2)/2,1,'Độ dày nét')+sep+colPop(e);
+ else if(e.t==='glyph')h=tb('tog','free','',!!e.free,'Kéo tự do','Cho phép kéo méo tỉ lệ')+sep+colPop(e);
+ else if(e.t==='grid')h=fontBar(e)+sep+stp('Cỡ','size',Math.round(e.size),4,'Cỡ chữ')+sep
+  +pop('grid','<span>Nội dung</span>','Nội dung lưới',row(`<textarea data-a="gtext" rows="8" spellcheck="false" title="Mỗi hàng một dòng, các chữ cách nhau bằng dấu cách">${ea(e.text)}</textarea>`))+colPop(e);
+ b.innerHTML=h;placeBar();placePop();
 }
 function placeBar(){const b=$('pvBar'),e=curEl();if(!e||drag){b.hidden=true;return}
- b.hidden=false;const s=scale(),h=b.parentNode.getBoundingClientRect(),c=cv.getBoundingClientRect(),ox=c.left-h.left,oy=c.top-h.top,bw=b.offsetWidth,bh=b.offsetHeight;
+ b.hidden=false;const s=scale(),h=b.parentNode.getBoundingClientRect(),c=cv.getBoundingClientRect(),ox=c.left-h.left,oy=c.top-h.top;
+ // khung hẹp: thu gọn thanh trước khi phải xuống dòng
+ b.classList.remove('tight','wrap');b.style.left='0px';if(b.scrollWidth>h.width){b.classList.add('tight');if(b.scrollWidth>h.width)b.classList.add('wrap')}
+ const bw=b.offsetWidth,bh=b.offsetHeight;
  let x=ox+e.x*s,y=oy+e.y*s-bh-10;
  if(y<oy+2){y=oy+(e.y+e.h)*s+10;if(y+bh>oy+c.height-2)y=oy+8}
- x=Math.max(0,Math.min(x,h.width-bw));b.style.left=x+'px';b.style.top=y+'px'}
+ x=Math.max(0,Math.min(x,h.width-bw));b.style.left=x+'px';b.style.top=y+'px';placePop()}
 let lastTx=null,caret=null,intoText=false;
 function inspector(){const c0=curEl();if(c0&&c0.t==='text')lastTx=c0.id;for(const b of document.querySelectorAll('#pvPanel [data-act],#pvPanel [data-al]'))b.disabled=!curEl();barHtml()}
 
@@ -13322,7 +13378,8 @@ for(const box of[$('pvBar')]){
   if(t){ev.preventDefault();if(document.activeElement.classList.contains('pvn'))document.activeElement.blur();const k=t.dataset.k,d=+t.dataset.d;stepProp(k,d);stopRep();rt=setTimeout(()=>{ri=setInterval(()=>stepProp(k,d),70)},380);return}
   if(ev.target.closest('button'))ev.preventDefault()});
  box.addEventListener('click',ev=>{const t=ev.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,k=t.dataset.k,e=curEl();
-  if(a==='col'){setProp(k,t.dataset.v);inspector()}
+  if(a==='pop'){const id=t.dataset.id;setPop(t.getAttribute('aria-expanded')==='true'?null:id);if(ev.detail===0)$('pvBar').querySelector(`[data-id="${id}"]`)?.focus()}
+  else if(a==='col'){setProp(k,t.dataset.v);inspector()}
   else if(a==='none'){setProp(k,null);inspector()}
   else if(a==='set'){setProp(k,t.dataset.v);inspector()}
   else if(a==='tog'&&e){setProp(k,!e[k]);inspector()}
@@ -13334,7 +13391,7 @@ for(const box of[$('pvBar')]){
     t.value=k==='lh'?v.toFixed(2):v}
   else if(a==='cpick'){setProp(k,t.value);if(ev.type==='change')inspector()}
   else if(a==='op')setProp('op',t.value/100);
-  else if(a==='ff'){if(ev.type==='change'){setProp('ff',t.value);inspector()}}
+  else if(a==='ff'){if(ev.type==='change'){setProp('ff',t.value);openPop=t.value==='custom'?{id:'font',el:sel}:null;inspector()}}
   else if(a==='cs'){if(ev.type==='change')setProp('cs',t.value)}
   else if(a==='fn')setProp('fn',t.value);
   else if(a==='gtext')setProp('text',t.value)};
